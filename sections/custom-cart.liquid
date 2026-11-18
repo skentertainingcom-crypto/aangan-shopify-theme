@@ -1,0 +1,43 @@
+<section id="shopify-section-{{ section.id }}" style="max-width:900px;margin:0 auto;padding:48px 20px;">
+  <h1 style="font-size:36px;margin:0 0 16px;">Your Shopping Bag</h1>
+  {% assign threshold = 49900 %}
+  {% assign remaining = threshold | minus: cart.total_price %}
+  <div style="background:#FFFFFF;border:1px solid #E8E2D9;padding:14px 18px;border-radius:4px;margin-bottom:28px;font-size:14px;">
+    {% if remaining <= 0 %}
+      <strong style="color:#B8860B;">&#10003; You unlocked FREE Pan-India Shipping!</strong>
+    {% else %}
+      Add <strong>{{ remaining | money }}</strong> more to unlock <strong>FREE Pan-India Shipping</strong>.
+    {% endif %}
+  </div>
+  {% if cart.item_count > 0 %}
+    <form action="/cart" method="post">
+      {% for item in cart.items %}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #E8E2D9;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            {% if item.image != blank %}{{ item.image | image_url: width: 120 | image_tag: style: 'width:64px;height:64px;object-fit:cover;border-radius:4px;' }}{% endif %}
+            <div>
+              <a href="{{ item.url }}" style="font-weight:600;color:#141414;text-decoration:none;">{{ item.product.title }}</a>
+              {% unless item.variant.title == 'Default Title' %}<div style="font-size:13px;color:#66615B;">Size: {{ item.variant.title }}</div>{% endunless %}
+              <div style="font-size:14px;color:#B8860B;font-weight:600;">{{ item.final_line_price | money }}</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" style="width:60px;padding:8px;border:1px solid #CCC;border-radius:4px;">
+            <a href="{{ item.url_to_remove }}" style="font-size:12px;color:#C85A32;text-decoration:none;">Remove</a>
+          </div>
+        </div>
+      {% endfor %}
+      <div style="margin-top:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+        <button type="submit" name="update" style="background:transparent;border:1px solid #141414;padding:12px 20px;border-radius:4px;cursor:pointer;">Update Bag</button>
+        <div style="text-align:right;">
+          <p style="font-size:20px;font-weight:600;margin:0 0 12px;">Subtotal: {{ cart.total_price | money }}</p>
+          <button type="submit" name="checkout" style="background:#141414;color:#FFFFFF;border:1px solid #B8860B;padding:15px 32px;font-weight:600;letter-spacing:0.08em;border-radius:4px;cursor:pointer;">PROCEED TO CHECKOUT</button>
+        </div>
+      </div>
+    </form>
+  {% else %}
+    <p>Your shopping bag is currently empty.</p>
+    <a href="/collections/best-sellers" style="display:inline-block;margin-top:12px;background:#B8860B;color:#FFFFFF;padding:12px 24px;text-decoration:none;border-radius:4px;">Explore Best Sellers</a>
+  {% endif %}
+</section>
+{% schema %}{ "name": "Luxury Cart", "settings": [], "presets": [{ "name": "Luxury Cart" }] }{% endschema %}
