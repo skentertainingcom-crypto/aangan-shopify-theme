@@ -1,0 +1,30 @@
+<header id="shopify-section-{{ section.id }}" class="aangan-header">
+  <div class="aangan-header__inner">
+    <a href="/" class="aangan-header__logo">AANGAN</a>
+    <nav class="aangan-header__nav" aria-label="Main navigation">
+      <a href="/collections/best-sellers">Best Sellers</a>
+      <a href="/collections/pet-care">Pet Care</a>
+      <a href="/collections/clothing">Clothing</a>
+      <a href="/collections/jewelry">Jewelry</a>
+    </nav>
+    <a href="/cart" class="aangan-header__cart">Cart ({{ cart.item_count }})</a>
+  </div>
+</header>
+
+<style>
+  .aangan-header { background: #FFFFFF; border-bottom: 1px solid #EAEAEA; position: sticky; top: 0; z-index: 40; }
+  .aangan-header__inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .aangan-header__logo { font-size: 20px; font-weight: 800; letter-spacing: 0.12em; color: #1A1A1A; text-decoration: none; }
+  .aangan-header__nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .aangan-header__nav a { text-decoration: none; color: #1A1A1A; font-size: 14px; font-weight: 500; }
+  .aangan-header__nav a:hover { color: #D95D39; }
+  .aangan-header__cart { text-decoration: none; background: #1A1A1A; color: #FFFFFF; padding: 6px 14px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Header",
+  "settings": [],
+  "presets": [{ "name": "Custom Header" }]
+}
+{% endschema %}

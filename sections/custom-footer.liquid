@@ -1,0 +1,41 @@
+<footer id="shopify-section-{{ section.id }}" class="aangan-footer">
+  <div class="aangan-footer__inner">
+    <div>
+      <h3 class="aangan-footer__brand">AANGAN</h3>
+      <p class="aangan-footer__desc">Curated everyday essentials across Pet Care, Contemporary Clothing, and Handcrafted Jewelry — delivered across India.</p>
+    </div>
+    <div>
+      <h4>Shop Categories</h4>
+      <ul class="aangan-footer__links">
+        <li><a href="/collections/best-sellers">Best Sellers</a></li>
+        <li><a href="/collections/pet-care">Pet Care</a></li>
+        <li><a href="/collections/clothing">Clothing</a></li>
+        <li><a href="/collections/jewelry">Jewelry</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Customer Care</h4>
+      <p class="aangan-footer__desc">Pan-India Shipping &bull; Cash on Delivery &bull; 7-Day Easy Returns</p>
+    </div>
+  </div>
+  <div class="aangan-footer__bottom">&copy; {{ 'now' | date: '%Y' }} Aangan India. All rights reserved.</div>
+</footer>
+
+<style>
+  .aangan-footer { background: #1A1A1A; color: #FFFFFF; margin-top: 48px; padding: 48px 20px 24px; }
+  .aangan-footer__inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; }
+  .aangan-footer__brand { letter-spacing: 0.12em; margin: 0 0 10px; }
+  .aangan-footer__desc { color: #CCCCCC; font-size: 14px; line-height: 1.6; margin: 0; }
+  .aangan-footer__links { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }
+  .aangan-footer__links a { color: #CCCCCC; text-decoration: none; font-size: 14px; }
+  .aangan-footer__links a:hover { color: #D95D39; }
+  .aangan-footer__bottom { max-width: 1200px; margin: 32px auto 0; padding-top: 20px; border-top: 1px solid #333333; font-size: 12px; color: #999999; text-align: center; }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Footer",
+  "settings": [],
+  "presets": [{ "name": "Custom Footer" }]
+}
+{% endschema %}
