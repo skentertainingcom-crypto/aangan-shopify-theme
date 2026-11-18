@@ -1,0 +1,13 @@
+{% if product != blank %}
+<div id="shopify-section-{{ section.id }}" style="position:fixed;bottom:0;left:0;right:0;background:#141414;color:#FAF8F5;border-top:1px solid #B8860B;padding:12px 20px;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+  <div style="font-size:14px;">
+    <strong style="display:block;">{{ product.title }}</strong>
+    <span style="color:#E5C158;">{{ product.selected_or_first_available_variant.price | money }}</span>
+  </div>
+  <form method="post" action="/cart/add">
+    <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+    <button type="submit" style="background:#B8860B;color:#FFFFFF;border:none;padding:10px 22px;font-weight:600;letter-spacing:0.06em;border-radius:3px;cursor:pointer;">ADD TO BAG</button>
+  </form>
+</div>
+{% endif %}
+{% schema %}{ "name": "Sticky Add to Cart", "settings": [], "presets": [{ "name": "Sticky Add to Cart" }] }{% endschema %}
