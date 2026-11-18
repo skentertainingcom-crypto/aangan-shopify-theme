@@ -3,10 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{ page_title }} - {{ shop.name }}</title>
+  <title>{{ page_title }} &mdash; {{ shop.name }}</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   {{ content_for_header }}
+  <style>
+    :root { --bg: #FAF8F5; --ink: #141414; --gold: #B8860B; --accent: #C85A32; --muted: #66615B; --border: #E8E2D9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; letter-spacing: 0.02em; }
+  </style>
 </head>
-<body style="margin:0;font-family:system-ui,-apple-system,sans-serif;background:#FFFFFF;color:#1A1A1A;">
+<body>
   {% section 'custom-announcement-bar' %}
   {% section 'custom-header' %}
   <main role="main">{{ content_for_layout }}</main>

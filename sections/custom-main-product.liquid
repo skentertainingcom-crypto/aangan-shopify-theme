@@ -1,0 +1,25 @@
+<section id="shopify-section-{{ section.id }}" style="max-width:1100px;margin:0 auto;padding:48px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px;align-items:start;">
+  <div style="background:#FFFFFF;border:1px solid #E8E2D9;border-radius:6px;overflow:hidden;">
+    {% if product.featured_image != blank %}
+      {{ product.featured_image | image_url: width: 900 | image_tag: loading: 'eager', style: 'width:100%;height:auto;display:block;' }}
+    {% endif %}
+  </div>
+  <div>
+    <p style="color:#B8860B;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;margin:0 0 8px;">AANGAN INDIA EXCLUSIVE</p>
+    <h1 style="font-size:38px;line-height:1.15;margin:0 0 12px;">{{ product.title }}</h1>
+    <p style="font-size:24px;font-weight:600;margin:0 0 20px;">{{ product.selected_or_first_available_variant.price | money }} <span style="font-size:13px;color:#66615B;font-weight:400;">(Incl. of all taxes)</span></p>
+    <div style="color:#444;margin-bottom:24px;">{{ product.description }}</div>
+    <form method="post" action="/cart/add" style="display:flex;flex-direction:column;gap:12px;">
+      <select name="id" style="padding:12px;border:1px solid #CCC;border-radius:4px;font-size:15px;">
+        {% for variant in product.variants %}
+          <option value="{{ variant.id }}">{{ variant.title }} - {{ variant.price | money }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" style="background:#141414;color:#FFFFFF;border:1px solid #B8860B;padding:16px;font-size:15px;font-weight:600;letter-spacing:0.08em;border-radius:4px;cursor:pointer;">ADD TO BAG</button>
+    </form>
+    <div style="margin-top:24px;padding:16px;background:#FFFFFF;border:1px solid #E8E2D9;border-radius:4px;font-size:13px;">
+      <strong>&#128274; Buyer Protection:</strong> Cash on Delivery available &bull; Dispatched in 24–48 hrs &bull; 7-Day Easy Returns
+    </div>
+  </div>
+</section>
+{% schema %}{ "name": "Main Product", "settings": [], "presets": [{ "name": "Main Product" }] }{% endschema %}

@@ -1,29 +1,39 @@
-<section id="shopify-section-{{ section.id }}" style="max-width:1100px;margin:0 auto;padding:40px 20px;">
-  <h2 style="text-align:center;margin-bottom:24px;">{{ section.settings.title }}</h2>
+<section id="shopify-section-{{ section.id }}" style="max-width:1180px;margin:0 auto;padding:56px 20px;">
+  <p style="text-align:center;color:#B8860B;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;margin:0 0 6px;">THE AANGAN EDIT</p>
+  <h2 style="text-align:center;font-size:36px;margin:0 0 36px;">{{ section.settings.title }}</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:56px;">
+    <a href="/collections/pet-care" style="background:#141414;color:#FAF8F5;padding:28px 20px;text-align:center;text-decoration:none;border-radius:4px;border:1px solid #B8860B;">
+      <span style="font-size:11px;letter-spacing:0.16em;color:#E5C158;">CATEGORY 01</span>
+      <h3 style="font-size:26px;margin:8px 0 4px;">Pet Care</h3>
+      <span style="font-size:13px;color:#CCC;">Grooming &amp; Comfort &rarr;</span>
+    </a>
+    <a href="/collections/clothing" style="background:#141414;color:#FAF8F5;padding:28px 20px;text-align:center;text-decoration:none;border-radius:4px;border:1px solid #B8860B;">
+      <span style="font-size:11px;letter-spacing:0.16em;color:#E5C158;">CATEGORY 02</span>
+      <h3 style="font-size:26px;margin:8px 0 4px;">Clothing</h3>
+      <span style="font-size:13px;color:#CCC;">Handloom &amp; Linen &rarr;</span>
+    </a>
+    <a href="/collections/jewelry" style="background:#141414;color:#FAF8F5;padding:28px 20px;text-align:center;text-decoration:none;border-radius:4px;border:1px solid #B8860B;">
+      <span style="font-size:11px;letter-spacing:0.16em;color:#E5C158;">CATEGORY 03</span>
+      <h3 style="font-size:26px;margin:8px 0 4px;">Jewelry</h3>
+      <span style="font-size:13px;color:#CCC;">18K Plated &amp; Oxidized &rarr;</span>
+    </a>
+  </div>
   {% assign col = collections[section.settings.collection] %}
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;">
     {% for product in col.products limit: 6 %}
-      <a href="{{ product.url }}" style="text-decoration:none;color:#1A1A1A;border:1px solid #EEE;padding:12px;border-radius:6px;display:block;">
-        <div style="aspect-ratio:1/1;background:#F7F7F7;border-radius:4px;overflow:hidden;margin-bottom:10px;">
+      <a href="{{ product.url }}" style="text-decoration:none;color:#141414;background:#FFFFFF;border:1px solid #E8E2D9;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="aspect-ratio:1/1;background:#F3EFEA;overflow:hidden;">
           {% if product.featured_image != blank %}
-            {{ product.featured_image | image_url: width: 500 | image_tag: loading: 'lazy', style: 'width:100%;height:100%;object-fit:cover;' }}
-          {% else %}
-            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+            {{ product.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', style: 'width:100%;height:100%;object-fit:cover;' }}
           {% endif %}
         </div>
-        <h3 style="font-size:15px;margin:0 0 8px;">{{ product.title }}</h3>
-        <p style="color:#D95D39;font-weight:bold;margin:0;">{{ product.price | money }}</p>
+        <div style="padding:16px;">
+          <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:#B8860B;">Aangan Signature</span>
+          <h3 style="font-size:20px;margin:4px 0 8px;">{{ product.title }}</h3>
+          <p style="color:#141414;font-weight:600;margin:0;">{{ product.price | money }}</p>
+        </div>
       </a>
     {% endfor %}
   </div>
 </section>
-{% schema %}
-{
-  "name": "Featured Collection",
-  "settings": [
-    { "type": "text", "id": "title", "label": "Heading", "default": "Best Sellers" },
-    { "type": "collection", "id": "collection", "label": "Collection" }
-  ],
-  "presets": [{ "name": "Featured Collection" }]
-}
-{% endschema %}
+{% schema %}{ "name": "Featured Collection", "settings": [{ "type": "text", "id": "title", "label": "Heading", "default": "Curated Best Sellers" }, { "type": "collection", "id": "collection", "label": "Collection" }], "presets": [{ "name": "Featured Collection" }] }{% endschema %}

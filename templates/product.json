@@ -1,1 +1,1 @@
-{"sections":{"main":{"type":"custom-product-accordion"}},"order":["main"]}
+{"sections":{"main":{"type":"custom-main-product"},"accordion":{"type":"custom-product-accordion"},"sticky":{"type":"custom-sticky-atc"}},"order":["main","accordion","sticky"]}
