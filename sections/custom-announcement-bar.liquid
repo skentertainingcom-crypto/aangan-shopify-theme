@@ -1,0 +1,13 @@
+<div id="shopify-section-{{ section.id }}" style="background:{{ section.settings.bg_color }};color:{{ section.settings.text_color }};padding:10px;text-align:center;font-size:13px;">
+  Free Shipping Across India on Orders Above ₹499 | Cash on Delivery Available
+</div>
+{% schema %}
+{
+  "name": "Announcement Bar",
+  "settings": [
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#1A1A1A" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#FFFFFF" }
+  ],
+  "presets": [{ "name": "Announcement Bar" }]
+}
+{% endschema %}

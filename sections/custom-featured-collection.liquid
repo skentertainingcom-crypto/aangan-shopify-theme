@@ -1,0 +1,22 @@
+<section id="shopify-section-{{ section.id }}" style="max-width:1100px;margin:0 auto;padding:40px 20px;">
+  <h2 style="text-align:center;margin-bottom:24px;">{{ section.settings.title }}</h2>
+  {% assign col = collections[section.settings.collection] %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;">
+    {% for product in col.products limit: 6 %}
+      <a href="{{ product.url }}" style="text-decoration:none;color:#1A1A1A;border:1px solid #EEE;padding:12px;border-radius:6px;">
+        <h3 style="font-size:15px;margin:0 0 8px;">{{ product.title }}</h3>
+        <p style="color:#D95D39;font-weight:bold;margin:0;">{{ product.price | money }}</p>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Featured Collection",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Best Sellers" },
+    { "type": "collection", "id": "collection", "label": "Collection" }
+  ],
+  "presets": [{ "name": "Featured Collection" }]
+}
+{% endschema %}

@@ -1,0 +1,4 @@
+.env
+scripts/
+build.sh
+node_modules/

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git *)",
+      "Bash(gh *)",
+      "Bash(shopify *)",
+      "Bash(npm *)",
+      "Bash(node *)",
+      "Edit",
+      "Write"
+    ]
+  }
+}

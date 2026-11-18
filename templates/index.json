@@ -1,0 +1,8 @@
+{
+  "sections": {
+    "announcement": { "type": "custom-announcement-bar" },
+    "hero": { "type": "custom-hero-banner" },
+    "featured": { "type": "custom-featured-collection", "settings": { "title": "Aangan Best Sellers", "collection": "best-sellers" } }
+  },
+  "order": ["announcement", "hero", "featured"]
+}
