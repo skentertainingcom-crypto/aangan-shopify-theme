@@ -1,13 +1,63 @@
-{% if product != blank %}
-<div id="shopify-section-{{ section.id }}" style="position:fixed;bottom:0;left:0;right:0;background:#141414;color:#FAF8F5;border-top:1px solid #B8860B;padding:12px 20px;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;">
-  <div style="font-size:14px;">
-    <strong style="display:block;">{{ product.title }}</strong>
-    <span style="color:#E5C158;">{{ product.selected_or_first_available_variant.price | money }}</span>
+{% if product != blank and product.available %}
+  <div id="AanganSticky-{{ section.id }}" class="aangan-sticky-atc">
+    <div class="aangan-sticky-atc__product">
+      {% if product.featured_image != blank %}
+        {{ product.featured_image | image_url: width: 120 | image_tag: widths: '80, 120', loading: 'lazy', alt: product.title }}
+      {% endif %}
+      <div><span class="aangan-sticky-atc__title">{{ product.title | escape }}</span><span class="aangan-sticky-atc__price" id="AanganStickyPrice-{{ section.id }}">{{ product.selected_or_first_available_variant.price | money }}</span></div>
+    </div>
+    <button class="aangan-sticky-atc__button" type="submit" form="AanganProductForm-{{ product.id }}" id="AanganStickyButton-{{ section.id }}">Add to bag</button>
   </div>
-  <form method="post" action="/cart/add">
-    <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
-    <button type="submit" style="background:#B8860B;color:#FFFFFF;border:none;padding:10px 22px;font-weight:600;letter-spacing:0.06em;border-radius:3px;cursor:pointer;">ADD TO BAG</button>
-  </form>
-</div>
+  <script>
+    (() => {
+      const bar = document.getElementById('AanganSticky-{{ section.id }}');
+      const form = document.getElementById('AanganProductForm-{{ product.id }}');
+      const mainButton = document.getElementById('AanganAdd-{{ section.id }}');
+      const variantSelect = document.querySelector('[id^="AanganVariant-"]');
+      const stickyButton = document.getElementById('AanganStickyButton-{{ section.id }}');
+      const stickyPrice = document.getElementById('AanganStickyPrice-{{ section.id }}');
+      if (!bar || !form || !stickyButton) return;
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => bar.classList.toggle('is-hidden', entry.isIntersecting));
+        }, { threshold: 0.15 });
+        observer.observe(form);
+      }
+      if (variantSelect) {
+        variantSelect.addEventListener('change', () => {
+          const option = variantSelect.options[variantSelect.selectedIndex];
+          stickyButton.disabled = option.dataset.available !== 'true';
+          if (stickyPrice) {
+            const price = Number(option.dataset.price || 0);
+            const moneyFormat = {{ shop.money_format | json }};
+            const amount = (price / 100).toFixed(2);
+            stickyPrice.textContent = moneyFormat.replace(/\{\{\s*amount\s*\}\}/g, amount);
+          }
+        });
+      }
+      if (mainButton && mainButton.disabled) stickyButton.disabled = true;
+    })();
+  </script>
 {% endif %}
-{% schema %}{ "name": "Sticky Add to Cart", "settings": [], "presets": [{ "name": "Sticky Add to Cart" }] }{% endschema %}
+
+<style>
+  #AanganSticky-{{ section.id }} { position:fixed; z-index:45; right:0; bottom:0; left:0; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px clamp(14px,4vw,40px); border-top:1px solid #e9e2d8; background:rgba(251,250,247,.97); box-shadow:0 -8px 26px rgba(35,28,20,.08); backdrop-filter:blur(12px); transition:transform .25s ease,opacity .25s ease; }
+  #AanganSticky-{{ section.id }}.is-hidden { transform:translateY(110%); opacity:0; pointer-events:none; }
+  #AanganSticky-{{ section.id }} .aangan-sticky-atc__product { display:flex; align-items:center; gap:12px; min-width:0; }
+  #AanganSticky-{{ section.id }} .aangan-sticky-atc__product img { display:block; width:44px; height:52px; object-fit:cover; background:#f1ede7; }
+  #AanganSticky-{{ section.id }} .aangan-sticky-atc__product div { display:grid; gap:3px; min-width:0; }
+  #AanganSticky-{{ section.id }} .aangan-sticky-atc__title { overflow:hidden; color:#29241f; font-family:'Cormorant Garamond',Georgia,serif; font-size:17px; text-overflow:ellipsis; white-space:nowrap; }
+  #AanganSticky-{{ section.id }} .aangan-sticky-atc__price { color:#71685f; font-size:12px; }
+  #AanganSticky-{{ section.id }} .aangan-sticky-atc__button { display:inline-flex; align-items:center; justify-content:center; min-width:160px; min-height:46px; padding:0 22px; border:1px solid #29241f; background:#29241f; color:#fff; font:inherit; font-size:10px; font-weight:600; letter-spacing:.13em; text-transform:uppercase; cursor:pointer; }
+  #AanganSticky-{{ section.id }} .aangan-sticky-atc__button:disabled { cursor:not-allowed; opacity:.5; }
+  @media(max-width:520px) { #AanganSticky-{{ section.id }} { padding:8px 12px; } #AanganSticky-{{ section.id }} .aangan-sticky-atc__product img { width:38px; height:44px; } #AanganSticky-{{ section.id }} .aangan-sticky-atc__title { max-width:44vw; font-size:15px; } #AanganSticky-{{ section.id }} .aangan-sticky-atc__button { min-width:118px; min-height:44px; padding:0 12px; font-size:9px; } }
+  @media(prefers-reduced-motion:reduce) { #AanganSticky-{{ section.id }} { transition:none; } }
+</style>
+
+{% schema %}
+{
+  "name": "AANGAN sticky add to bag",
+  "settings": [],
+  "presets":[{"name":"AANGAN sticky add to bag"}]
+}
+{% endschema %}
