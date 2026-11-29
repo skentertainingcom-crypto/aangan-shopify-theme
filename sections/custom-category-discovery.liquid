@@ -1,0 +1,74 @@
+<section id="AanganCategories-{{ section.id }}" class="aangan-categories">
+  <div class="aangan-categories__head">
+    <p class="aangan-categories__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <h2>{{ section.settings.heading | escape }}</h2>
+    <p>{{ section.settings.description | escape }}</p>
+  </div>
+  <div class="aangan-categories__grid">
+    {% for block in section.blocks %}
+      {% assign category_collection = block.settings.collection %}
+      <a class="aangan-category" href="{% if category_collection != blank %}{{ category_collection.url }}{% else %}/collections/all{% endif %}" {{ block.shopify_attributes }}>
+        <div class="aangan-category__image">
+          {% if block.settings.image != blank %}
+            {{ block.settings.image | image_url: width: 900 | image_tag: widths: '360, 540, 720, 900', sizes: '(min-width: 750px) 25vw, 80vw', loading: 'lazy', alt: block.settings.title }}
+          {% elsif category_collection != blank and category_collection.image != blank %}
+            {{ category_collection.image | image_url: width: 900 | image_tag: widths: '360, 540, 720, 900', sizes: '(min-width: 750px) 25vw, 80vw', loading: 'lazy', alt: category_collection.title }}
+          {% else %}
+            <div class="aangan-category__placeholder" aria-hidden="true"></div>
+          {% endif %}
+          <span class="aangan-category__number">0{{ forloop.index }}</span>
+        </div>
+        <div class="aangan-category__meta"><h3>{{ block.settings.title | escape }}</h3><span aria-hidden="true">↗</span></div>
+        {% if block.settings.subtitle != blank %}<p class="aangan-category__subtitle">{{ block.settings.subtitle | escape }}</p>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+<style>
+  #AanganCategories-{{ section.id }} { background:#fff; color:#24201c; padding:clamp(48px,7vw,92px) 20px; }
+  #AanganCategories-{{ section.id }} .aangan-categories__head { max-width:700px; margin:0 auto 36px; text-align:center; }
+  #AanganCategories-{{ section.id }} .aangan-categories__eyebrow { margin:0 0 10px; color:#a77d4a; font-size:11px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; }
+  #AanganCategories-{{ section.id }} h2 { margin:0; font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(36px,5vw,54px); font-weight:500; line-height:1.05; }
+  #AanganCategories-{{ section.id }} .aangan-categories__head>p:last-child { margin:14px 0 0; color:#71685f; font-size:15px; line-height:1.7; }
+  #AanganCategories-{{ section.id }} .aangan-categories__grid { max-width:1280px; margin:0 auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+  #AanganCategories-{{ section.id }} .aangan-category { min-width:0; color:inherit; text-decoration:none; }
+  #AanganCategories-{{ section.id }} .aangan-category__image { position:relative; aspect-ratio:4/5; overflow:hidden; background:#eee7de; }
+  #AanganCategories-{{ section.id }} .aangan-category__image img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .45s ease; }
+  #AanganCategories-{{ section.id }} .aangan-category:hover .aangan-category__image img { transform:scale(1.035); }
+  #AanganCategories-{{ section.id }} .aangan-category__placeholder { width:100%; height:100%; background:linear-gradient(145deg,#e8dfd2,#c8b49b); }
+  #AanganCategories-{{ section.id }} .aangan-category:nth-child(2) .aangan-category__placeholder { background:linear-gradient(145deg,#e9e2d9,#b9a99a); }
+  #AanganCategories-{{ section.id }} .aangan-category:nth-child(3) .aangan-category__placeholder { background:linear-gradient(145deg,#e8e0d7,#c2b7a6); }
+  #AanganCategories-{{ section.id }} .aangan-category:nth-child(4) .aangan-category__placeholder { background:linear-gradient(145deg,#e9e4dc,#c9bfae); }
+  #AanganCategories-{{ section.id }} .aangan-category__number { position:absolute; top:14px; left:14px; color:#fff; font-size:10px; letter-spacing:.14em; text-shadow:0 1px 5px rgba(0,0,0,.35); }
+  #AanganCategories-{{ section.id }} .aangan-category__meta { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:14px; }
+  #AanganCategories-{{ section.id }} .aangan-category__meta h3 { margin:0; font-family:'Cormorant Garamond',Georgia,serif; font-size:25px; font-weight:500; }
+  #AanganCategories-{{ section.id }} .aangan-category__meta span { font-size:18px; color:#a77d4a; }
+  #AanganCategories-{{ section.id }} .aangan-category__subtitle { margin:3px 0 0; color:#82786e; font-size:12px; }
+  @media(max-width:749px) { #AanganCategories-{{ section.id }} .aangan-categories__grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px; } #AanganCategories-{{ section.id }} .aangan-category__meta h3 { font-size:21px; } }
+  @media(prefers-reduced-motion:reduce) { #AanganCategories-{{ section.id }} .aangan-category__image img { transition:none; } }
+</style>
+{% schema %}
+{
+  "name":"AANGAN category edit",
+  "settings":[
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"Explore AANGAN"},
+    {"type":"text","id":"heading","label":"Heading","default":"A world of considered finds"},
+    {"type":"text","id":"description","label":"Description","default":"Explore the collections that bring together personal style, thoughtful details and meaningful moments."}
+  ],
+  "blocks":[
+    {"type":"category","name":"Category card","settings":[
+      {"type":"text","id":"title","label":"Title","default":"Fine Jewellery"},
+      {"type":"text","id":"subtitle","label":"Short description","default":"Pieces to treasure"},
+      {"type":"collection","id":"collection","label":"Collection"},
+      {"type":"image_picker","id":"image","label":"Card image"}
+    ]}
+  ],
+  "max_blocks":4,
+  "presets":[{"name":"AANGAN category edit","blocks":[
+    {"type":"category","settings":{"title":"Fine Jewellery","subtitle":"Gold, silver and timeless design"}},
+    {"type":"category","settings":{"title":"Fashion Jewellery","subtitle":"Everyday accents and statement pieces"}},
+    {"type":"category","settings":{"title":"Shop by Gemstone","subtitle":"Discover colour and character"}},
+    {"type":"category","settings":{"title":"Lifestyle & Gifts","subtitle":"Thoughtful finds for every occasion"}}
+  ]}]
+}
+{% endschema %}
