@@ -1,9 +1,11 @@
 <section id="AanganProduct-{{ section.id }}" class="aangan-product">
+  {% assign product_form_id = 'AanganProductForm-' | append: product.id %}
   <div class="aangan-product__gallery">
     <div class="aangan-product__media-grid">
       {% for image in product.images %}
+        {% if forloop.first %}{% assign image_loading = 'eager' %}{% else %}{% assign image_loading = 'lazy' %}{% endif %}
         <figure class="aangan-product__media">
-          {{ image | image_url: width: 1400 | image_tag: widths: '400, 600, 800, 1100, 1400', loading: forloop.first | default: false | if: 'eager', else: 'lazy', alt: image.alt | default: product.title }}
+          {{ image | image_url: width: 1400 | image_tag: widths: '400, 600, 800, 1100, 1400', loading: image_loading, alt: image.alt | default: product.title }}
         </figure>
       {% else %}
         <div class="aangan-product__placeholder">{{ 'product-1' | placeholder_svg_tag }}</div>
@@ -17,19 +19,12 @@
     <h1>{{ product.title | escape }}</h1>
     <div class="aangan-product__price" aria-live="polite">
       <span id="AanganPrice-{{ section.id }}">{{ product.selected_or_first_available_variant.price | money }}</span>
-      {% if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price %}
-        <s id="AanganComparePrice-{{ section.id }}">{{ product.selected_or_first_available_variant.compare_at_price | money }}</s>
-      {% else %}
-        <s id="AanganComparePrice-{{ section.id }}" hidden></s>
-      {% endif %}
+      <s id="AanganComparePrice-{{ section.id }}" {% unless product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price %}hidden{% endunless %}>{{ product.selected_or_first_available_variant.compare_at_price | money }}</s>
     </div>
     {% if section.settings.price_note != blank %}<p class="aangan-product__price-note">{{ section.settings.price_note | escape }}</p>{% endif %}
+    {% if section.settings.show_description and product.description != blank %}<div class="aangan-product__description rte">{{ product.description }}</div>{% endif %}
 
-    {% if section.settings.show_description and product.description != blank %}
-      <div class="aangan-product__description rte">{{ product.description }}</div>
-    {% endif %}
-
-    {% form 'product', product, id: 'AanganProductForm-' | append: product.id, class: 'aangan-product__form' %}
+    {% form 'product', product, id: product_form_id, class: 'aangan-product__form' %}
       {% if product.has_only_default_variant == false %}
         <label class="aangan-product__label" for="AanganVariant-{{ section.id }}">Choose your option</label>
         <select id="AanganVariant-{{ section.id }}" name="id" class="aangan-product__select">
@@ -42,28 +37,20 @@
       {% else %}
         <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
       {% endif %}
-
       {% if section.settings.show_quantity %}
         <label class="aangan-product__label" for="AanganQuantity-{{ section.id }}">Quantity</label>
-        <div class="aangan-product__quantity">
-          <input id="AanganQuantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric">
-        </div>
+        <div class="aangan-product__quantity"><input id="AanganQuantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric"></div>
       {% endif %}
-
       <button id="AanganAdd-{{ section.id }}" class="aangan-product__submit" type="submit" name="add" {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
         {% if product.selected_or_first_available_variant.available %}{{ section.settings.button_label | escape }}{% else %}Sold out{% endif %}
       </button>
       {% if section.settings.show_dynamic_checkout %}{{ form | payment_button }}{% endif %}
       <p class="aangan-product__form-note">Secure checkout. Shipping and return details are shown at checkout and in the store policies.</p>
     {% endform %}
-
-    {% if section.settings.show_sku and product.selected_or_first_available_variant.sku != blank %}
-      <p class="aangan-product__sku">SKU: {{ product.selected_or_first_available_variant.sku | escape }}</p>
-    {% endif %}
+    {% if section.settings.show_sku and product.selected_or_first_available_variant.sku != blank %}<p class="aangan-product__sku">SKU: {{ product.selected_or_first_available_variant.sku | escape }}</p>{% endif %}
   </div>
 </section>
 
-<script type="application/json" id="AanganVariants-{{ section.id }}">{{ product.variants | json }}</script>
 <script>
   (() => {
     const root = document.getElementById('AanganProduct-{{ section.id }}');
@@ -77,8 +64,13 @@
     const moneyFormat = {{ shop.money_format | json }};
     const formatMoney = (cents) => {
       const amount = (Number(cents) / 100).toFixed(2);
-      return moneyFormat.replace(/\{\{\s*amount\s*\}\}/g, amount)
-        .replace(/\{\{\s*amount_no_decimals\s*\}\}/g, String(Math.round(Number(cents) / 100)));
+      const noDecimals = String(Math.round(Number(cents) / 100));
+      const commaAmount = amount.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return moneyFormat
+        .replace(/\{\{\s*amount\s*\}\}/g, amount)
+        .replace(/\{\{\s*amount_no_decimals\s*\}\}/g, noDecimals)
+        .replace(/\{\{\s*amount_with_comma_separator\s*\}\}/g, commaAmount)
+        .replace(/\{\{\s*amount_no_decimals_with_comma_separator\s*\}\}/g, noDecimals.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
     };
     const updateVariant = () => {
       const option = select.options[select.selectedIndex];
