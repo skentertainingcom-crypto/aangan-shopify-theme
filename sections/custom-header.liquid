@@ -1,30 +1,141 @@
-<header id="shopify-section-{{ section.id }}" class="aangan-header">
+<header id="AanganHeader-{{ section.id }}" class="aangan-header">
   <div class="aangan-header__inner">
-    <a href="/" class="aangan-header__logo">AANGAN</a>
+    <div class="aangan-header__mobile-menu">
+      <details class="aangan-mobile-nav">
+        <summary aria-label="Open navigation menu"><span class="aangan-menu-icon" aria-hidden="true"><i></i><i></i></span><span class="visually-hidden">Menu</span></summary>
+        <div class="aangan-mobile-nav__panel">
+          <div class="aangan-mobile-nav__top"><span>Explore AANGAN</span><span aria-hidden="true">✦</span></div>
+          <nav aria-label="Mobile navigation">
+            {% if section.settings.menu != blank %}
+              {% for link in section.settings.menu.links %}
+                {% if link.links != blank %}
+                  <details class="aangan-mobile-nav__group">
+                    <summary>{{ link.title | escape }}<span aria-hidden="true">+</span></summary>
+                    <div class="aangan-mobile-nav__children">
+                      {% for child_link in link.links %}
+                        <a href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
+                      {% endfor %}
+                    </div>
+                  </details>
+                {% else %}
+                  <a class="aangan-mobile-nav__link" href="{{ link.url }}">{{ link.title | escape }}</a>
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <a class="aangan-mobile-nav__link" href="{{ routes.all_products_collection_url }}">Shop all</a>
+              <a class="aangan-mobile-nav__link" href="{{ routes.all_products_collection_url }}">Fine Jewellery</a>
+              <a class="aangan-mobile-nav__link" href="{{ routes.all_products_collection_url }}">Fashion Jewellery</a>
+              <a class="aangan-mobile-nav__link" href="{{ routes.all_products_collection_url }}">Shop by Gemstone</a>
+              <a class="aangan-mobile-nav__link" href="{{ routes.all_products_collection_url }}">Lifestyle &amp; Gifts</a>
+            {% endif %}
+          </nav>
+        </div>
+      </details>
+    </div>
+
+    <a href="{{ routes.root_url }}" class="aangan-header__brand" aria-label="{{ shop.name | escape }} home">
+      {% if section.settings.logo != blank %}
+        {{ section.settings.logo | image_url: width: 360 | image_tag: class: 'aangan-header__logo-image', widths: '120, 180, 240, 360', alt: shop.name }}
+      {% else %}
+        <span class="aangan-header__wordmark">{{ section.settings.brand_name | default: shop.name | escape }}</span>
+      {% endif %}
+      {% if section.settings.tagline != blank %}<span class="aangan-header__tagline">{{ section.settings.tagline | escape }}</span>{% endif %}
+    </a>
+
     <nav class="aangan-header__nav" aria-label="Main navigation">
-      <a href="/collections/best-sellers">Best Sellers</a>
-      <a href="/collections/pet-care">Pet Care</a>
-      <a href="/collections/clothing">Clothing</a>
-      <a href="/collections/jewelry">Jewelry</a>
+      {% if section.settings.menu != blank %}
+        {% for link in section.settings.menu.links %}
+          {% if link.links != blank %}
+            <div class="aangan-nav-item">
+              <a href="{{ link.url }}" class="aangan-nav-item__link">{{ link.title | escape }}<span class="aangan-nav-chevron" aria-hidden="true">⌄</span></a>
+              <div class="aangan-nav-dropdown">
+                {% for child_link in link.links %}
+                  <a href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
+                {% endfor %}
+              </div>
+            </div>
+          {% else %}
+            <a href="{{ link.url }}">{{ link.title | escape }}</a>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <a href="{{ routes.all_products_collection_url }}">Shop All</a>
+        <a href="{{ routes.all_products_collection_url }}">Fine Jewellery</a>
+        <a href="{{ routes.all_products_collection_url }}">Fashion Jewellery</a>
+        <a href="{{ routes.all_products_collection_url }}">Gemstones</a>
+        <a href="{{ routes.all_products_collection_url }}">Lifestyle &amp; Gifts</a>
+      {% endif %}
     </nav>
-    <a href="/cart" class="aangan-header__cart">Cart ({{ cart.item_count }})</a>
+
+    <div class="aangan-header__actions">
+      {% if section.settings.enable_search %}
+        <a class="aangan-header__action aangan-header__search" href="{{ routes.search_url }}" aria-label="Search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span>Search</span>
+        </a>
+      {% endif %}
+      {% if shop.customer_accounts_enabled and section.settings.enable_account %}
+        <a class="aangan-header__action aangan-header__account" href="{{ routes.account_url }}" aria-label="Account">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c.7-3.5 3.4-5.5 7.5-5.5s6.8 2 7.5 5.5"></path></svg><span>Account</span>
+        </a>
+      {% endif %}
+      <a class="aangan-header__action aangan-header__cart" href="{{ routes.cart_url }}" aria-label="Shopping bag, {{ cart.item_count }} items">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg><span>Bag</span><span class="aangan-header__count">{{ cart.item_count }}</span>
+      </a>
+    </div>
   </div>
 </header>
 
 <style>
-  .aangan-header { background: #FFFFFF; border-bottom: 1px solid #EAEAEA; position: sticky; top: 0; z-index: 40; }
-  .aangan-header__inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-  .aangan-header__logo { font-size: 20px; font-weight: 800; letter-spacing: 0.12em; color: #1A1A1A; text-decoration: none; }
-  .aangan-header__nav { display: flex; gap: 18px; flex-wrap: wrap; }
-  .aangan-header__nav a { text-decoration: none; color: #1A1A1A; font-size: 14px; font-weight: 500; }
-  .aangan-header__nav a:hover { color: #D95D39; }
-  .aangan-header__cart { text-decoration: none; background: #1A1A1A; color: #FFFFFF; padding: 6px 14px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+  #AanganHeader-{{ section.id }} { position:sticky; top:0; z-index:50; background:#fbfaf7; border-bottom:1px solid #e9e3da; color:#28231e; }
+  #AanganHeader-{{ section.id }} .aangan-header__inner { max-width:1440px; min-height:94px; margin:0 auto; padding:15px clamp(18px,4vw,54px); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:28px; }
+  #AanganHeader-{{ section.id }} .aangan-header__brand { justify-self:start; display:flex; flex-direction:column; align-items:center; gap:1px; color:#28231e; text-decoration:none; min-width:150px; }
+  #AanganHeader-{{ section.id }} .aangan-header__wordmark { font-family:'Cormorant Garamond',Georgia,serif; font-size:34px; font-weight:600; letter-spacing:.18em; line-height:1; }
+  #AanganHeader-{{ section.id }} .aangan-header__logo-image { display:block; width:auto; max-width:180px; max-height:54px; object-fit:contain; }
+  #AanganHeader-{{ section.id }} .aangan-header__tagline { margin-top:5px; color:#9a8065; font-size:8px; letter-spacing:.2em; text-transform:uppercase; }
+  #AanganHeader-{{ section.id }} .aangan-header__nav { display:flex; justify-content:center; align-items:center; gap:clamp(14px,2.1vw,30px); }
+  #AanganHeader-{{ section.id }} .aangan-header__nav>a, #AanganHeader-{{ section.id }} .aangan-nav-item__link { display:inline-flex; align-items:center; gap:6px; min-height:44px; color:#4c453d; text-decoration:none; font-size:11px; font-weight:600; letter-spacing:.105em; text-transform:uppercase; white-space:nowrap; transition:color .2s ease; }
+  #AanganHeader-{{ section.id }} .aangan-header__nav>a:hover, #AanganHeader-{{ section.id }} .aangan-nav-item__link:hover { color:#a77d4a; }
+  #AanganHeader-{{ section.id }} .aangan-nav-item { position:relative; }
+  #AanganHeader-{{ section.id }} .aangan-nav-chevron { color:#a77d4a; font-size:15px; }
+  #AanganHeader-{{ section.id }} .aangan-nav-dropdown { position:absolute; top:100%; left:-18px; min-width:220px; display:none; padding:12px; background:#fff; border:1px solid #eee7de; box-shadow:0 14px 35px rgba(45,35,25,.1); }
+  #AanganHeader-{{ section.id }} .aangan-nav-item:hover .aangan-nav-dropdown, #AanganHeader-{{ section.id }} .aangan-nav-item:focus-within .aangan-nav-dropdown { display:grid; }
+  #AanganHeader-{{ section.id }} .aangan-nav-dropdown a { padding:10px 12px; color:#4c453d; text-decoration:none; font-size:13px; }
+  #AanganHeader-{{ section.id }} .aangan-nav-dropdown a:hover { background:#f7f3ed; color:#9a7042; }
+  #AanganHeader-{{ section.id }} .aangan-header__actions { justify-self:end; display:flex; align-items:center; gap:clamp(12px,1.7vw,24px); }
+  #AanganHeader-{{ section.id }} .aangan-header__action { display:inline-flex; align-items:center; gap:7px; min-height:44px; color:#403a33; text-decoration:none; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+  #AanganHeader-{{ section.id }} .aangan-header__action svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  #AanganHeader-{{ section.id }} .aangan-header__action:hover { color:#a77d4a; }
+  #AanganHeader-{{ section.id }} .aangan-header__count { display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 4px; border-radius:50%; background:#a77d4a; color:#fff; font-size:10px; letter-spacing:0; }
+  #AanganHeader-{{ section.id }} .aangan-header__mobile-menu { display:none; }
+  #AanganHeader-{{ section.id }} .aangan-mobile-nav summary { display:flex; align-items:center; justify-content:center; width:44px; height:44px; cursor:pointer; list-style:none; }
+  #AanganHeader-{{ section.id }} .aangan-mobile-nav summary::-webkit-details-marker { display:none; }
+  #AanganHeader-{{ section.id }} .aangan-menu-icon { display:grid; gap:5px; width:21px; }
+  #AanganHeader-{{ section.id }} .aangan-menu-icon i { display:block; height:1px; width:100%; background:#28231e; }
+  #AanganHeader-{{ section.id }} .aangan-menu-icon i:last-child { width:14px; }
+  #AanganHeader-{{ section.id }} .aangan-mobile-nav__panel { position:absolute; top:100%; left:0; right:0; max-height:calc(100vh - 90px); overflow:auto; padding:24px 22px 30px; background:#fbfaf7; border-top:1px solid #e9e3da; box-shadow:0 18px 30px rgba(35,28,20,.1); }
+  #AanganHeader-{{ section.id }} .aangan-mobile-nav__top { display:flex; justify-content:space-between; margin-bottom:16px; color:#a77d4a; font-size:10px; letter-spacing:.18em; text-transform:uppercase; }
+  #AanganHeader-{{ section.id }} .aangan-mobile-nav__link, #AanganHeader-{{ section.id }} .aangan-mobile-nav__group>summary { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:52px; border-bottom:1px solid #e9e3da; color:#302a24; text-decoration:none; font-family:'Cormorant Garamond',Georgia,serif; font-size:23px; cursor:pointer; list-style:none; }
+  #AanganHeader-{{ section.id }} .aangan-mobile-nav__group>summary::-webkit-details-marker { display:none; }
+  #AanganHeader-{{ section.id }} .aangan-mobile-nav__group>summary span { color:#a77d4a; font-family:Arial,sans-serif; font-size:18px; }
+  #AanganHeader-{{ section.id }} .aangan-mobile-nav__children { display:grid; gap:0; padding:8px 0 12px 14px; }
+  #AanganHeader-{{ section.id }} .aangan-mobile-nav__children a { padding:10px 0; color:#71685f; text-decoration:none; font-size:14px; }
+  #AanganHeader-{{ section.id }} .visually-hidden { position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  @media(max-width:1050px) { #AanganHeader-{{ section.id }} .aangan-header__inner { gap:16px; } #AanganHeader-{{ section.id }} .aangan-header__nav { gap:12px; } #AanganHeader-{{ section.id }} .aangan-header__nav>a, #AanganHeader-{{ section.id }} .aangan-nav-item__link { font-size:10px; letter-spacing:.06em; } #AanganHeader-{{ section.id }} .aangan-header__action span:not(.aangan-header__count) { display:none; } }
+  @media(max-width:760px) { #AanganHeader-{{ section.id }} .aangan-header__inner { min-height:72px; grid-template-columns:44px 1fr 88px; gap:8px; padding:9px 14px; } #AanganHeader-{{ section.id }} .aangan-header__mobile-menu { display:block; } #AanganHeader-{{ section.id }} .aangan-header__brand { justify-self:center; min-width:0; } #AanganHeader-{{ section.id }} .aangan-header__wordmark { font-size:29px; } #AanganHeader-{{ section.id }} .aangan-header__tagline { font-size:7px; } #AanganHeader-{{ section.id }} .aangan-header__logo-image { max-width:140px; max-height:42px; } #AanganHeader-{{ section.id }} .aangan-header__nav { display:none; } #AanganHeader-{{ section.id }} .aangan-header__actions { gap:10px; } #AanganHeader-{{ section.id }} .aangan-header__action { gap:4px; min-height:44px; } #AanganHeader-{{ section.id }} .aangan-header__action svg { width:20px; height:20px; } #AanganHeader-{{ section.id }} .aangan-header__search span, #AanganHeader-{{ section.id }} .aangan-header__account { display:none!important; } }
+  @media(prefers-reduced-motion:reduce) { #AanganHeader-{{ section.id }} *, #AanganHeader-{{ section.id }} *::before, #AanganHeader-{{ section.id }} *::after { transition:none!important; } }
 </style>
 
 {% schema %}
 {
-  "name": "Custom Header",
-  "settings": [],
-  "presets": [{ "name": "Custom Header" }]
+  "name": "AANGAN luxury header",
+  "settings": [
+    {"type":"text","id":"brand_name","label":"Brand name","default":"AANGAN"},
+    {"type":"text","id":"tagline","label":"Small tagline","default":"A considered way to live"},
+    {"type":"image_picker","id":"logo","label":"Logo image"},
+    {"type":"link_list","id":"menu","label":"Navigation menu"},
+    {"type":"checkbox","id":"enable_search","label":"Show search","default":true},
+    {"type":"checkbox","id":"enable_account","label":"Show customer account link","default":true}
+  ],
+  "presets":[{"name":"AANGAN luxury header"}]
 }
 {% endschema %}
