@@ -1,0 +1,200 @@
+<section id="AanganCollection-{{ section.id }}" class="aangan-collection">
+  <div class="aangan-collection__intro">
+    <p class="aangan-collection__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <h1>{{ collection.title | escape }}</h1>
+    {% if section.settings.show_description and collection.description != blank %}
+      <div class="aangan-collection__description rte">{{ collection.description }}</div>
+    {% elsif section.settings.intro_text != blank %}
+      <p class="aangan-collection__description">{{ section.settings.intro_text | escape }}</p>
+    {% endif %}
+    {% if section.settings.show_collection_image and collection.image != blank %}
+      <div class="aangan-collection__banner">
+        {{ collection.image | image_url: width: 1800 | image_tag: widths: '600, 900, 1200, 1500, 1800', loading: 'eager', alt: collection.title }}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="aangan-collection__toolbar">
+    <p class="aangan-collection__count">
+      {% if collection.products_count == 1 %}1 piece{% else %}{{ collection.products_count }} pieces{% endif %}
+    </p>
+    <div class="aangan-collection__toolbar-actions">
+      {% if collection.filters != empty %}
+        <details class="aangan-filter">
+          <summary><span aria-hidden="true">☷</span> Filter &amp; refine</summary>
+          <div class="aangan-filter__panel">
+            <form id="AanganFilters-{{ section.id }}" class="aangan-filter__form" method="get" action="{{ collection.url }}">
+              {% for filter in collection.filters %}
+                <fieldset class="aangan-filter__group">
+                  <legend>{{ filter.label | escape }}</legend>
+                  {% case filter.type %}
+                    {% when 'list' %}
+                      {% for value in filter.values %}
+                        <label class="aangan-filter__option">
+                          <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value | escape }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+                          <span>{{ value.label | escape }}</span><small>{{ value.count }}</small>
+                        </label>
+                      {% endfor %}
+                    {% when 'boolean' %}
+                      <label class="aangan-filter__option">
+                        <input type="checkbox" name="{{ filter.param_name }}" value="{{ filter.true_value.value }}" {% if filter.true_value.active %}checked{% endif %}>
+                        <span>{{ filter.label | escape }}</span>
+                      </label>
+                    {% when 'price_range' %}
+                      <div class="aangan-filter__price">
+                        <label>Min <span>{{ cart.currency.symbol }}</span><input name="{{ filter.min_value.param_name }}" type="number" min="0" placeholder="0" {% if filter.min_value.value %}value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"{% endif %}></label>
+                        <label>Max <span>{{ cart.currency.symbol }}</span><input name="{{ filter.max_value.param_name }}" type="number" min="0" placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' }}" {% if filter.max_value.value %}value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"{% endif %}></label>
+                      </div>
+                  {% endcase %}
+                </fieldset>
+              {% endfor %}
+              <div class="aangan-filter__buttons">
+                <a href="{{ collection.url }}">Clear all</a>
+                <button type="submit">Apply filters</button>
+              </div>
+            </form>
+          </div>
+        </details>
+      {% endif %}
+      <form class="aangan-sort" method="get" action="{{ collection.url }}">
+        {% for filter in collection.filters %}
+          {% for active_value in filter.active_values %}
+            <input type="hidden" name="{{ active_value.param_name }}" value="{{ active_value.value | escape }}">
+          {% endfor %}
+          {% if filter.type == 'price_range' %}
+            {% if filter.min_value.value %}<input type="hidden" name="{{ filter.min_value.param_name }}" value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}">{% endif %}
+            {% if filter.max_value.value %}<input type="hidden" name="{{ filter.max_value.param_name }}" value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}">{% endif %}
+          {% endif %}
+        {% endfor %}
+        <label for="AanganSort-{{ section.id }}">Sort by</label>
+        <select id="AanganSort-{{ section.id }}" name="sort_by" onchange="this.form.submit()">
+          {% assign sort_by = collection.sort_by | default: collection.default_sort_by %}
+          {% for option in collection.sort_options %}
+            <option value="{{ option.value | escape }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+  </div>
+
+  {% if collection.products_count > 0 %}
+    {% paginate collection.products by section.settings.products_per_page %}
+      <div class="aangan-product-grid">
+        {% for product in collection.products %}
+          <article class="aangan-product-card">
+            <a class="aangan-product-card__image-link" href="{{ product.url }}">
+              <div class="aangan-product-card__image">
+                {% if product.featured_image != blank %}
+                  {{ product.featured_image | image_url: width: 900 | image_tag: widths: '320, 480, 640, 900', loading: 'lazy', alt: product.featured_image.alt | default: product.title }}
+                {% else %}
+                  {{ 'product-1' | placeholder_svg_tag: 'aangan-product-card__placeholder' }}
+                {% endif %}
+                {% unless product.available %}<span class="aangan-product-card__badge">Sold out</span>{% endunless %}
+                {% if product.compare_at_price > product.price and product.available %}<span class="aangan-product-card__badge aangan-product-card__badge--sale">Special price</span>{% endif %}
+              </div>
+            </a>
+            <div class="aangan-product-card__details">
+              {% if section.settings.show_vendor and product.vendor != blank %}<p class="aangan-product-card__vendor">{{ product.vendor | escape }}</p>{% endif %}
+              <h2><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>
+              <div class="aangan-product-card__price">
+                <span>{{ product.price | money }}</span>
+                {% if product.compare_at_price > product.price %}<s>{{ product.compare_at_price | money }}</s>{% endif %}
+              </div>
+              {% if section.settings.show_color_swatches and product.options_by_name['Color'] != blank %}
+                <p class="aangan-product-card__variant-note">{{ product.options_by_name['Color'].values.size }} colour options</p>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if paginate.pages > 1 %}
+        <nav class="aangan-pagination" aria-label="Pagination">
+          {% if paginate.previous %}<a href="{{ paginate.previous.url }}" aria-label="Previous page">← Previous</a>{% endif %}
+          <span>Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+          {% if paginate.next %}<a href="{{ paginate.next.url }}" aria-label="Next page">Next →</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% endpaginate %}
+  {% else %}
+    <div class="aangan-collection__empty">
+      <h2>New pieces are on their way</h2>
+      <p>This collection is being curated. Please explore the other collections in the meantime.</p>
+      <a href="{{ routes.all_products_collection_url }}">Explore all products</a>
+    </div>
+  {% endif %}
+</section>
+
+<style>
+  #AanganCollection-{{ section.id }} { --ac-ink:#29241f; --ac-muted:#7b7167; --ac-gold:#a77d4a; --ac-line:#e9e2d8; color:var(--ac-ink); max-width:1500px; margin:0 auto; padding:clamp(38px,6vw,76px) clamp(18px,4vw,56px) 72px; }
+  #AanganCollection-{{ section.id }} .aangan-collection__intro { max-width:900px; margin:0 auto 42px; text-align:center; }
+  #AanganCollection-{{ section.id }} .aangan-collection__eyebrow { margin:0 0 10px; color:var(--ac-gold); font-size:10px; font-weight:600; letter-spacing:.22em; text-transform:uppercase; }
+  #AanganCollection-{{ section.id }} h1 { margin:0; font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(38px,5vw,62px); font-weight:500; line-height:1.08; }
+  #AanganCollection-{{ section.id }} .aangan-collection__description { max-width:650px; margin:14px auto 0; color:var(--ac-muted); font-size:14px; line-height:1.8; }
+  #AanganCollection-{{ section.id }} .aangan-collection__banner { max-height:360px; margin:30px auto 0; overflow:hidden; background:#f0ece6; }
+  #AanganCollection-{{ section.id }} .aangan-collection__banner img { display:block; width:100%; max-height:360px; object-fit:cover; }
+  #AanganCollection-{{ section.id }} .aangan-collection__toolbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:0 0 22px; padding:14px 0; border-top:1px solid var(--ac-line); border-bottom:1px solid var(--ac-line); }
+  #AanganCollection-{{ section.id }} .aangan-collection__count { margin:0; color:var(--ac-muted); font-size:12px; letter-spacing:.04em; }
+  #AanganCollection-{{ section.id }} .aangan-collection__toolbar-actions { display:flex; align-items:center; gap:22px; }
+  #AanganCollection-{{ section.id }} .aangan-filter { position:relative; }
+  #AanganCollection-{{ section.id }} .aangan-filter>summary { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; list-style:none; font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; }
+  #AanganCollection-{{ section.id }} .aangan-filter>summary::-webkit-details-marker { display:none; }
+  #AanganCollection-{{ section.id }} .aangan-filter__panel { position:absolute; z-index:20; top:calc(100% + 10px); right:0; width:min(360px,calc(100vw - 36px)); max-height:70vh; overflow:auto; padding:22px; background:#fff; border:1px solid var(--ac-line); box-shadow:0 18px 45px rgba(40,32,23,.12); }
+  #AanganCollection-{{ section.id }} .aangan-filter__group { margin:0 0 20px; padding:0 0 16px; border:0; border-bottom:1px solid var(--ac-line); }
+  #AanganCollection-{{ section.id }} .aangan-filter__group legend { margin-bottom:12px; font-family:'Cormorant Garamond',Georgia,serif; font-size:21px; }
+  #AanganCollection-{{ section.id }} .aangan-filter__option { display:flex; align-items:center; gap:9px; min-height:36px; color:#5f574f; font-size:13px; }
+  #AanganCollection-{{ section.id }} .aangan-filter__option input { width:16px; height:16px; accent-color:var(--ac-gold); }
+  #AanganCollection-{{ section.id }} .aangan-filter__option small { margin-left:auto; color:#a49a8f; }
+  #AanganCollection-{{ section.id }} .aangan-filter__price { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #AanganCollection-{{ section.id }} .aangan-filter__price label { display:grid; gap:6px; color:var(--ac-muted); font-size:11px; }
+  #AanganCollection-{{ section.id }} .aangan-filter__price input { width:100%; min-height:42px; padding:8px; border:1px solid var(--ac-line); border-radius:0; background:#fff; color:var(--ac-ink); }
+  #AanganCollection-{{ section.id }} .aangan-filter__buttons { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  #AanganCollection-{{ section.id }} .aangan-filter__buttons a { color:var(--ac-muted); font-size:12px; }
+  #AanganCollection-{{ section.id }} .aangan-filter__buttons button { min-height:44px; padding:0 20px; border:1px solid var(--ac-ink); background:var(--ac-ink); color:#fff; font:inherit; font-size:11px; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+  #AanganCollection-{{ section.id }} .aangan-sort { display:flex; align-items:center; gap:8px; }
+  #AanganCollection-{{ section.id }} .aangan-sort label { color:var(--ac-muted); font-size:11px; }
+  #AanganCollection-{{ section.id }} .aangan-sort select { min-height:44px; max-width:190px; padding:0 26px 0 8px; border:0; background:transparent; color:var(--ac-ink); font:inherit; font-size:12px; }
+  #AanganCollection-{{ section.id }} .aangan-product-grid { display:grid; grid-template-columns:repeat({{ section.settings.columns_desktop }},minmax(0,1fr)); gap:34px 20px; }
+  #AanganCollection-{{ section.id }} .aangan-product-card { min-width:0; }
+  #AanganCollection-{{ section.id }} .aangan-product-card__image-link { display:block; color:inherit; text-decoration:none; }
+  #AanganCollection-{{ section.id }} .aangan-product-card__image { position:relative; overflow:hidden; aspect-ratio:{{ section.settings.image_ratio }}; background:#f1ede7; }
+  #AanganCollection-{{ section.id }} .aangan-product-card__image img, #AanganCollection-{{ section.id }} .aangan-product-card__placeholder { display:block; width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+  #AanganCollection-{{ section.id }} .aangan-product-card:hover .aangan-product-card__image img { transform:scale(1.035); }
+  #AanganCollection-{{ section.id }} .aangan-product-card__badge { position:absolute; top:12px; left:12px; padding:6px 9px; background:#fff; color:#65594c; font-size:9px; letter-spacing:.1em; text-transform:uppercase; }
+  #AanganCollection-{{ section.id }} .aangan-product-card__badge--sale { background:#a77d4a; color:#fff; }
+  #AanganCollection-{{ section.id }} .aangan-product-card__details { padding:13px 2px 0; }
+  #AanganCollection-{{ section.id }} .aangan-product-card__vendor { margin:0 0 4px; color:var(--ac-gold); font-size:9px; letter-spacing:.15em; text-transform:uppercase; }
+  #AanganCollection-{{ section.id }} .aangan-product-card h2 { margin:0 0 7px; font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(18px,2vw,23px); font-weight:500; line-height:1.2; }
+  #AanganCollection-{{ section.id }} .aangan-product-card h2 a { color:inherit; text-decoration:none; }
+  #AanganCollection-{{ section.id }} .aangan-product-card h2 a:hover { color:var(--ac-gold); }
+  #AanganCollection-{{ section.id }} .aangan-product-card__price { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:600; }
+  #AanganCollection-{{ section.id }} .aangan-product-card__price s { color:#9b9187; font-size:12px; font-weight:400; }
+  #AanganCollection-{{ section.id }} .aangan-product-card__variant-note { margin:5px 0 0; color:var(--ac-muted); font-size:11px; }
+  #AanganCollection-{{ section.id }} .aangan-pagination { display:flex; justify-content:center; align-items:center; gap:24px; margin-top:54px; padding-top:22px; border-top:1px solid var(--ac-line); color:var(--ac-muted); font-size:12px; }
+  #AanganCollection-{{ section.id }} .aangan-pagination a { display:inline-flex; align-items:center; min-height:44px; color:var(--ac-ink); text-decoration:none; }
+  #AanganCollection-{{ section.id }} .aangan-collection__empty { padding:70px 20px; text-align:center; background:#f3efe9; }
+  #AanganCollection-{{ section.id }} .aangan-collection__empty h2 { margin:0 0 8px; font-size:32px; }
+  #AanganCollection-{{ section.id }} .aangan-collection__empty p { color:var(--ac-muted); font-size:14px; }
+  #AanganCollection-{{ section.id }} .aangan-collection__empty a { display:inline-flex; align-items:center; min-height:46px; margin-top:12px; padding:0 22px; background:var(--ac-ink); color:#fff; text-decoration:none; font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  @media(max-width:900px) { #AanganCollection-{{ section.id }} .aangan-product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 14px; } }
+  @media(max-width:620px) { #AanganCollection-{{ section.id }} { padding:38px 14px 54px; } #AanganCollection-{{ section.id }} .aangan-collection__intro { margin-bottom:28px; } #AanganCollection-{{ section.id }} .aangan-collection__toolbar { align-items:flex-start; } #AanganCollection-{{ section.id }} .aangan-collection__toolbar-actions { gap:12px; } #AanganCollection-{{ section.id }} .aangan-sort { gap:4px; } #AanganCollection-{{ section.id }} .aangan-sort label { display:none; } #AanganCollection-{{ section.id }} .aangan-sort select { max-width:130px; padding-left:0; font-size:11px; } #AanganCollection-{{ section.id }} .aangan-filter>summary { font-size:10px; } #AanganCollection-{{ section.id }} .aangan-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 10px; } #AanganCollection-{{ section.id }} .aangan-product-card__details { padding-top:10px; } #AanganCollection-{{ section.id }} .aangan-product-card h2 { font-size:19px; } #AanganCollection-{{ section.id }} .aangan-product-card__price { font-size:12px; } #AanganCollection-{{ section.id }} .aangan-product-card__badge { top:8px; left:8px; padding:5px 7px; font-size:8px; } }
+  @media(prefers-reduced-motion:reduce) { #AanganCollection-{{ section.id }} .aangan-product-card__image img { transition:none; } }
+</style>
+
+{% schema %}
+{
+  "name": "AANGAN collection",
+  "settings": [
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"THE AANGAN EDIT"},
+    {"type":"text","id":"intro_text","label":"Fallback introduction","default":"Discover thoughtfully selected pieces for your everyday and special moments."},
+    {"type":"checkbox","id":"show_description","label":"Show collection description","default":true},
+    {"type":"checkbox","id":"show_collection_image","label":"Show collection image banner","default":false},
+    {"type":"range","id":"products_per_page","label":"Products per page","min":8,"max":32,"step":4,"default":16},
+    {"type":"range","id":"columns_desktop","label":"Desktop columns","min":2,"max":5,"step":1,"default":4},
+    {"type":"select","id":"image_ratio","label":"Product image ratio","options":[{"value":"1 / 1","label":"Square"},{"value":"4 / 5","label":"Portrait"},{"value":"3 / 4","label":"Tall portrait"}],"default":"4 / 5"},
+    {"type":"checkbox","id":"show_vendor","label":"Show product vendor","default":false},
+    {"type":"checkbox","id":"show_color_swatches","label":"Show colour option count","default":false}
+  ],
+  "presets":[{"name":"AANGAN collection"}]
+}
+{% endschema %}
