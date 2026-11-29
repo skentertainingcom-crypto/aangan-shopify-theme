@@ -1,43 +1,164 @@
-<section id="shopify-section-{{ section.id }}" style="max-width:900px;margin:0 auto;padding:48px 20px;">
-  <h1 style="font-size:36px;margin:0 0 16px;">Your Shopping Bag</h1>
-  {% assign threshold = 49900 %}
-  {% assign remaining = threshold | minus: cart.total_price %}
-  <div style="background:#FFFFFF;border:1px solid #E8E2D9;padding:14px 18px;border-radius:4px;margin-bottom:28px;font-size:14px;">
-    {% if remaining <= 0 %}
-      <strong style="color:#B8860B;">&#10003; You unlocked FREE Pan-India Shipping!</strong>
-    {% else %}
-      Add <strong>{{ remaining | money }}</strong> more to unlock <strong>FREE Pan-India Shipping</strong>.
-    {% endif %}
-  </div>
+<section id="AanganCart-{{ section.id }}" class="aangan-cart">
+  <header class="aangan-cart__header">
+    <p class="aangan-cart__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <h1>{{ section.settings.heading | escape }}</h1>
+    <p class="aangan-cart__count">{{ cart.item_count }} {% if cart.item_count == 1 %}piece{% else %}pieces{% endif %} in your bag</p>
+  </header>
+
+  {% if section.settings.shipping_note != blank %}
+    <p class="aangan-cart__shipping-note">{{ section.settings.shipping_note | escape }}</p>
+  {% endif %}
+
   {% if cart.item_count > 0 %}
-    <form action="/cart" method="post">
-      {% for item in cart.items %}
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #E8E2D9;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:14px;">
-            {% if item.image != blank %}{{ item.image | image_url: width: 120 | image_tag: style: 'width:64px;height:64px;object-fit:cover;border-radius:4px;' }}{% endif %}
-            <div>
-              <a href="{{ item.url }}" style="font-weight:600;color:#141414;text-decoration:none;">{{ item.product.title }}</a>
-              {% unless item.variant.title == 'Default Title' %}<div style="font-size:13px;color:#66615B;">Size: {{ item.variant.title }}</div>{% endunless %}
-              <div style="font-size:14px;color:#B8860B;font-weight:600;">{{ item.final_line_price | money }}</div>
+    <form action="{{ routes.cart_url }}" method="post" id="AanganCartForm-{{ section.id }}">
+      <div class="aangan-cart__layout">
+        <div class="aangan-cart__items">
+          {% for item in cart.items %}
+            <article class="aangan-cart-item">
+              <a class="aangan-cart-item__image" href="{{ item.url }}" aria-label="{{ item.product.title | escape }}">
+                {% if item.image != blank %}
+                  {{ item.image | image_url: width: 360 | image_tag: widths: '120, 180, 240, 360', loading: 'lazy', alt: item.image.alt | default: item.product.title }}
+                {% else %}
+                  {{ 'product-1' | placeholder_svg_tag }}
+                {% endif %}
+              </a>
+              <div class="aangan-cart-item__info">
+                {% if item.product.vendor != blank and section.settings.show_vendor %}<p class="aangan-cart-item__vendor">{{ item.product.vendor | escape }}</p>{% endif %}
+                <h2><a href="{{ item.url }}">{{ item.product.title | escape }}</a></h2>
+                {% unless item.product.has_only_default_variant %}<p class="aangan-cart-item__variant">{{ item.variant.title | escape }}</p>{% endunless %}
+                {% if item.properties.size > 0 %}
+                  <dl class="aangan-cart-item__properties">
+                    {% for property in item.properties %}
+                      {% assign property_first_char = property.first | slice: 0 %}
+                      {% if property.last != blank and property_first_char != '_' %}
+                        <div><dt>{{ property.first | escape }}:</dt><dd>{{ property.last | escape }}</dd></div>
+                      {% endif %}
+                    {% endfor %}
+                  </dl>
+                {% endif %}
+                {% if item.selling_plan_allocation %}<p class="aangan-cart-item__variant">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>{% endif %}
+                <div class="aangan-cart-item__price">
+                  <span>{{ item.final_line_price | money }}</span>
+                  {% if item.original_line_price > item.final_line_price %}<s>{{ item.original_line_price | money }}</s>{% endif %}
+                </div>
+                <div class="aangan-cart-item__controls">
+                  <label for="AanganQuantity-{{ section.id }}-{{ forloop.index }}">Quantity</label>
+                  <input id="AanganQuantity-{{ section.id }}-{{ forloop.index }}" type="number" name="updates[]" value="{{ item.quantity }}" min="0" step="1" inputmode="numeric">
+                  <a href="{{ item.url_to_remove }}" class="aangan-cart-item__remove">Remove</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+          <div class="aangan-cart__actions">
+            <a href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+            <button type="submit" name="update" class="aangan-cart__update">Update bag</button>
+          </div>
+          {% if section.settings.enable_order_note %}
+            <div class="aangan-cart__note">
+              <label for="AanganCartNote-{{ section.id }}">Order note or gift message (optional)</label>
+              <textarea id="AanganCartNote-{{ section.id }}" name="note" rows="3" placeholder="Add a note for your order">{{ cart.note | escape }}</textarea>
             </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" style="width:60px;padding:8px;border:1px solid #CCC;border-radius:4px;">
-            <a href="{{ item.url_to_remove }}" style="font-size:12px;color:#C85A32;text-decoration:none;">Remove</a>
-          </div>
+          {% endif %}
         </div>
-      {% endfor %}
-      <div style="margin-top:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
-        <button type="submit" name="update" style="background:transparent;border:1px solid #141414;padding:12px 20px;border-radius:4px;cursor:pointer;">Update Bag</button>
-        <div style="text-align:right;">
-          <p style="font-size:20px;font-weight:600;margin:0 0 12px;">Subtotal: {{ cart.total_price | money }}</p>
-          <button type="submit" name="checkout" style="background:#141414;color:#FFFFFF;border:1px solid #B8860B;padding:15px 32px;font-weight:600;letter-spacing:0.08em;border-radius:4px;cursor:pointer;">PROCEED TO CHECKOUT</button>
-        </div>
+
+        <aside class="aangan-cart-summary">
+          <h2>{{ section.settings.summary_heading | escape }}</h2>
+          <div class="aangan-cart-summary__row"><span>Subtotal</span><strong>{{ cart.total_price | money }}</strong></div>
+          {% if cart.total_discount > 0 %}
+            <div class="aangan-cart-summary__row aangan-cart-summary__discount"><span>Discounts</span><strong>-{{ cart.total_discount | money }}</strong></div>
+          {% endif %}
+          <p class="aangan-cart-summary__disclaimer">{{ section.settings.checkout_note | escape }}</p>
+          <button type="submit" name="checkout" class="aangan-cart-summary__checkout">{{ section.settings.checkout_label | escape }}</button>
+          {% if section.settings.show_payment_icons and shop.enabled_payment_types != empty %}
+            <ul class="aangan-cart-summary__payments" aria-label="Accepted payment methods">
+              {% for type in shop.enabled_payment_types %}
+                <li>{{ type | payment_type_svg_tag }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          <a class="aangan-cart-summary__continue" href="{{ routes.all_products_collection_url }}">Continue exploring AANGAN</a>
+        </aside>
       </div>
     </form>
   {% else %}
-    <p>Your shopping bag is currently empty.</p>
-    <a href="/collections/best-sellers" style="display:inline-block;margin-top:12px;background:#B8860B;color:#FFFFFF;padding:12px 24px;text-decoration:none;border-radius:4px;">Explore Best Sellers</a>
+    <div class="aangan-cart-empty">
+      <div class="aangan-cart-empty__mark" aria-hidden="true">A</div>
+      <h2>{{ section.settings.empty_heading | escape }}</h2>
+      <p>{{ section.settings.empty_text | escape }}</p>
+      <a href="{{ routes.all_products_collection_url }}">{{ section.settings.empty_button | escape }}</a>
+    </div>
   {% endif %}
 </section>
-{% schema %}{ "name": "Luxury Cart", "settings": [], "presets": [{ "name": "Luxury Cart" }] }{% endschema %}
+
+<style>
+  #AanganCart-{{ section.id }} { --cart-ink:#29241f; --cart-muted:#7b7167; --cart-gold:#a77d4a; --cart-line:#e9e2d8; max-width:1280px; margin:0 auto; padding:clamp(34px,5vw,68px) clamp(16px,4vw,52px) 76px; color:var(--cart-ink); }
+  #AanganCart-{{ section.id }} .aangan-cart__header { margin:0 auto 34px; text-align:center; }
+  #AanganCart-{{ section.id }} .aangan-cart__eyebrow { margin:0 0 9px; color:var(--cart-gold); font-size:10px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; }
+  #AanganCart-{{ section.id }} h1 { margin:0; font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(38px,5vw,56px); font-weight:500; line-height:1.1; }
+  #AanganCart-{{ section.id }} .aangan-cart__count { margin:9px 0 0; color:var(--cart-muted); font-size:12px; }
+  #AanganCart-{{ section.id }} .aangan-cart__shipping-note { margin:0 0 24px; padding:13px 16px; border:1px solid var(--cart-line); background:#faf8f4; color:#665d53; text-align:center; font-size:12px; line-height:1.6; }
+  #AanganCart-{{ section.id }} .aangan-cart__layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; align-items:start; gap:clamp(28px,5vw,64px); }
+  #AanganCart-{{ section.id }} .aangan-cart-item { display:grid; grid-template-columns:132px minmax(0,1fr); gap:20px; padding:22px 0; border-bottom:1px solid var(--cart-line); }
+  #AanganCart-{{ section.id }} .aangan-cart-item:first-child { padding-top:0; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__image { display:block; overflow:hidden; background:#f1ede7; aspect-ratio:4/5; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__image img, #AanganCart-{{ section.id }} .aangan-cart-item__image svg { display:block; width:100%; height:100%; object-fit:cover; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__info { min-width:0; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__vendor { margin:0 0 5px; color:var(--cart-gold); font-size:9px; letter-spacing:.14em; text-transform:uppercase; }
+  #AanganCart-{{ section.id }} .aangan-cart-item h2 { margin:0 0 6px; font-family:'Cormorant Garamond',Georgia,serif; font-size:23px; font-weight:500; line-height:1.2; }
+  #AanganCart-{{ section.id }} .aangan-cart-item h2 a { color:inherit; text-decoration:none; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__variant, #AanganCart-{{ section.id }} .aangan-cart-item__properties { margin:0 0 8px; color:var(--cart-muted); font-size:11px; line-height:1.5; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__properties div { display:flex; gap:4px; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__properties dt { font-weight:600; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__properties dd { margin:0; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__price { display:flex; gap:9px; align-items:center; margin:10px 0; font-size:13px; font-weight:600; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__price s { color:#9b9187; font-size:11px; font-weight:400; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__controls { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__controls label { color:var(--cart-muted); font-size:10px; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__controls input { width:64px; min-height:40px; padding:6px 8px; border:1px solid #d9d0c5; border-radius:0; background:#fff; color:var(--cart-ink); font:inherit; font-size:12px; }
+  #AanganCart-{{ section.id }} .aangan-cart-item__remove { display:inline-flex; align-items:center; min-height:40px; margin-left:6px; color:#806b5c; font-size:11px; text-underline-offset:3px; }
+  #AanganCart-{{ section.id }} .aangan-cart__actions { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:20px 0; }
+  #AanganCart-{{ section.id }} .aangan-cart__actions>a, #AanganCart-{{ section.id }} .aangan-cart-summary__continue { color:var(--cart-muted); font-size:11px; text-underline-offset:4px; }
+  #AanganCart-{{ section.id }} .aangan-cart__update { min-height:42px; padding:0 17px; border:1px solid var(--cart-ink); background:transparent; color:var(--cart-ink); font:inherit; font-size:10px; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
+  #AanganCart-{{ section.id }} .aangan-cart__note { display:grid; gap:9px; margin-top:12px; }
+  #AanganCart-{{ section.id }} .aangan-cart__note label { font-size:11px; font-weight:600; letter-spacing:.06em; }
+  #AanganCart-{{ section.id }} .aangan-cart__note textarea { width:100%; min-height:88px; padding:12px; border:1px solid var(--cart-line); border-radius:0; background:#fff; color:var(--cart-ink); font:inherit; font-size:12px; resize:vertical; }
+  #AanganCart-{{ section.id }} .aangan-cart-summary { position:sticky; top:120px; padding:24px; border:1px solid var(--cart-line); background:#faf8f4; }
+  #AanganCart-{{ section.id }} .aangan-cart-summary h2 { margin:0 0 22px; font-family:'Cormorant Garamond',Georgia,serif; font-size:27px; font-weight:500; }
+  #AanganCart-{{ section.id }} .aangan-cart-summary__row { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--cart-line); font-size:12px; }
+  #AanganCart-{{ section.id }} .aangan-cart-summary__row strong { font-size:13px; }
+  #AanganCart-{{ section.id }} .aangan-cart-summary__discount { color:#66734d; }
+  #AanganCart-{{ section.id }} .aangan-cart-summary__disclaimer { margin:15px 0 18px; color:var(--cart-muted); font-size:10px; line-height:1.7; }
+  #AanganCart-{{ section.id }} .aangan-cart-summary__checkout { display:flex; justify-content:center; align-items:center; width:100%; min-height:54px; padding:12px 16px; border:1px solid var(--cart-ink); background:var(--cart-ink); color:#fff; font:inherit; font-size:10px; font-weight:600; letter-spacing:.13em; text-transform:uppercase; cursor:pointer; }
+  #AanganCart-{{ section.id }} .aangan-cart-summary__payments { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin:17px 0 0; padding:0; list-style:none; }
+  #AanganCart-{{ section.id }} .aangan-cart-summary__payments svg { width:34px; height:auto; }
+  #AanganCart-{{ section.id }} .aangan-cart-summary__continue { display:block; margin-top:17px; text-align:center; }
+  #AanganCart-{{ section.id }} .aangan-cart-empty { padding:65px 20px; background:#faf8f4; text-align:center; }
+  #AanganCart-{{ section.id }} .aangan-cart-empty__mark { display:grid; place-items:center; width:54px; height:54px; margin:0 auto 18px; border:1px solid #d8c9b5; border-radius:50%; color:var(--cart-gold); font-family:'Cormorant Garamond',Georgia,serif; font-size:27px; }
+  #AanganCart-{{ section.id }} .aangan-cart-empty h2 { margin:0 0 8px; font-family:'Cormorant Garamond',Georgia,serif; font-size:31px; font-weight:500; }
+  #AanganCart-{{ section.id }} .aangan-cart-empty p { margin:0; color:var(--cart-muted); font-size:13px; }
+  #AanganCart-{{ section.id }} .aangan-cart-empty a { display:inline-flex; align-items:center; justify-content:center; min-height:48px; margin-top:22px; padding:0 24px; background:var(--cart-ink); color:#fff; font-size:10px; letter-spacing:.12em; text-decoration:none; text-transform:uppercase; }
+  #AanganCart-{{ section.id }} :focus-visible { outline:2px solid var(--cart-gold); outline-offset:3px; }
+  @media(max-width:820px) { #AanganCart-{{ section.id }} .aangan-cart__layout { grid-template-columns:minmax(0,1fr) 290px; gap:24px; } #AanganCart-{{ section.id }} .aangan-cart-item { grid-template-columns:104px minmax(0,1fr); gap:14px; } }
+  @media(max-width:650px) { #AanganCart-{{ section.id }} { padding:30px 14px 54px; } #AanganCart-{{ section.id }} .aangan-cart__layout { display:flex; flex-direction:column; gap:28px; } #AanganCart-{{ section.id }} .aangan-cart__items, #AanganCart-{{ section.id }} .aangan-cart-summary { width:100%; } #AanganCart-{{ section.id }} .aangan-cart-summary { position:static; padding:19px; } #AanganCart-{{ section.id }} .aangan-cart-item { grid-template-columns:94px minmax(0,1fr); gap:12px; } #AanganCart-{{ section.id }} .aangan-cart-item h2 { font-size:20px; } }
+</style>
+
+{% schema %}
+{
+  "name": "AANGAN cart",
+  "settings": [
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"AANGAN CHECKOUT"},
+    {"type":"text","id":"heading","label":"Heading","default":"Your shopping bag"},
+    {"type":"text","id":"shipping_note","label":"Shipping note (optional)"},
+    {"type":"checkbox","id":"show_vendor","label":"Show product vendor","default":false},
+    {"type":"checkbox","id":"enable_order_note","label":"Enable order note / gift message","default":true},
+    {"type":"text","id":"summary_heading","label":"Summary heading","default":"Order summary"},
+    {"type":"text","id":"checkout_note","label":"Checkout note","default":"Shipping, taxes and any applicable discounts are calculated at checkout."},
+    {"type":"text","id":"checkout_label","label":"Checkout button label","default":"Proceed to checkout"},
+    {"type":"checkbox","id":"show_payment_icons","label":"Show accepted payment icons","default":true},
+    {"type":"text","id":"empty_heading","label":"Empty cart heading","default":"Your bag is waiting"},
+    {"type":"text","id":"empty_text","label":"Empty cart text","default":"Explore the AANGAN collection and find something thoughtfully made for you."},
+    {"type":"text","id":"empty_button","label":"Empty cart button","default":"Explore the collection"}
+  ],
+  "presets":[{"name":"AANGAN cart"}]
+}
+{% endschema %}
