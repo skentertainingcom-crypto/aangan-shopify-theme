@@ -1,18 +1,56 @@
-<section id="shopify-section-{{ section.id }}" style="max-width:800px;margin:0 auto;padding:32px 20px;">
-  <h2>Shipping, COD & Care Details</h2>
-  <details open style="border-bottom:1px solid #EEE;padding:12px 0;">
-    <summary style="font-weight:bold;cursor:pointer;">Pan-India Shipping & Cash on Delivery</summary>
-    <p>Delivered across India within 4–7 business days. Cash on Delivery available.</p>
-  </details>
-  <details style="border-bottom:1px solid #EEE;padding:12px 0;">
-    <summary style="font-weight:bold;cursor:pointer;">7-Day Easy Returns</summary>
-    <p>Hassle-free replacement or return within 7 days of delivery.</p>
-  </details>
+<section id="AanganProductInfo-{{ section.id }}" class="aangan-product-info">
+  <div class="aangan-product-info__inner">
+    <p class="aangan-product-info__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <h2>{{ section.settings.heading | escape }}</h2>
+    {% if section.settings.shipping_content != blank %}
+      <details class="aangan-product-info__item">
+        <summary>{{ section.settings.shipping_title | escape }}<span aria-hidden="true">+</span></summary>
+        <div class="aangan-product-info__content rte">{{ section.settings.shipping_content }}</div>
+      </details>
+    {% endif %}
+    {% if section.settings.returns_content != blank %}
+      <details class="aangan-product-info__item">
+        <summary>{{ section.settings.returns_title | escape }}<span aria-hidden="true">+</span></summary>
+        <div class="aangan-product-info__content rte">{{ section.settings.returns_content }}</div>
+      </details>
+    {% endif %}
+    {% if section.settings.care_content != blank %}
+      <details class="aangan-product-info__item">
+        <summary>{{ section.settings.care_title | escape }}<span aria-hidden="true">+</span></summary>
+        <div class="aangan-product-info__content rte">{{ section.settings.care_content }}</div>
+      </details>
+    {% endif %}
+  </div>
 </section>
+
+<style>
+  #AanganProductInfo-{{ section.id }} { padding:32px 18px 70px; color:#29241f; }
+  #AanganProductInfo-{{ section.id }} .aangan-product-info__inner { max-width:850px; margin:0 auto; }
+  #AanganProductInfo-{{ section.id }} .aangan-product-info__eyebrow { margin:0 0 7px; color:#a77d4a; text-align:center; font-size:10px; letter-spacing:.2em; text-transform:uppercase; }
+  #AanganProductInfo-{{ section.id }} h2 { margin:0 0 26px; text-align:center; font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(29px,4vw,40px); font-weight:500; }
+  #AanganProductInfo-{{ section.id }} .aangan-product-info__item { border-top:1px solid #e9e2d8; }
+  #AanganProductInfo-{{ section.id }} .aangan-product-info__item:last-child { border-bottom:1px solid #e9e2d8; }
+  #AanganProductInfo-{{ section.id }} summary { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:58px; cursor:pointer; list-style:none; font-size:12px; font-weight:600; letter-spacing:.06em; }
+  #AanganProductInfo-{{ section.id }} summary::-webkit-details-marker { display:none; }
+  #AanganProductInfo-{{ section.id }} summary span { color:#a77d4a; font-size:20px; font-weight:400; transition:transform .2s ease; }
+  #AanganProductInfo-{{ section.id }} details[open] summary span { transform:rotate(45deg); }
+  #AanganProductInfo-{{ section.id }} .aangan-product-info__content { padding:0 30px 20px 0; color:#71685f; font-size:13px; line-height:1.8; }
+  @media(prefers-reduced-motion:reduce) { #AanganProductInfo-{{ section.id }} summary span { transition:none; } }
+</style>
+
 {% schema %}
 {
-  "name": "Product Accordion",
-  "settings": [],
-  "presets": [{ "name": "Product Accordion" }]
+  "name": "AANGAN product information",
+  "settings": [
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"THE DETAILS"},
+    {"type":"text","id":"heading","label":"Heading","default":"Thoughtfully considered"},
+    {"type":"text","id":"shipping_title","label":"Shipping title","default":"Shipping & delivery"},
+    {"type":"richtext","id":"shipping_content","label":"Shipping details"},
+    {"type":"text","id":"returns_title","label":"Returns title","default":"Returns & exchanges"},
+    {"type":"richtext","id":"returns_content","label":"Returns details"},
+    {"type":"text","id":"care_title","label":"Care title","default":"Product care"},
+    {"type":"richtext","id":"care_content","label":"Care details"}
+  ],
+  "presets":[{"name":"AANGAN product information"}]
 }
 {% endschema %}
