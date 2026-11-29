@@ -3,22 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{ page_title }} &mdash; {{ shop.name }}</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>{{ page_title }}{% unless page_title contains shop.name %} — {{ shop.name }}{% endunless %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   {{ content_for_header }}
   <style>
-    :root { --bg: #FAF8F5; --ink: #141414; --gold: #B8860B; --accent: #C85A32; --muted: #66615B; --border: #E8E2D9; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
-    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; letter-spacing: 0.02em; }
+    :root { --bg:#FAF8F5; --ink:#24201C; --gold:#A77D4A; --accent:#C85A32; --muted:#71685F; --border:#E8E2D9; }
+    *, *::before, *::after { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+    h1, h2, h3, .serif { font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; letter-spacing:.01em; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
   </style>
 </head>
 <body>
   {% section 'custom-announcement-bar' %}
   {% section 'custom-header' %}
-  <main role="main">{{ content_for_layout }}</main>
+  <main id="MainContent" role="main">{{ content_for_layout }}</main>
   {% section 'custom-footer' %}
 </body>
 </html>
