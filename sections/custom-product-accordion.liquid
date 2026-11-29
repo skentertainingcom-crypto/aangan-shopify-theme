@@ -1,3 +1,4 @@
+{% if section.settings.shipping_content != blank or section.settings.returns_content != blank or section.settings.care_content != blank %}
 <section id="AanganProductInfo-{{ section.id }}" class="aangan-product-info">
   <div class="aangan-product-info__inner">
     <p class="aangan-product-info__eyebrow">{{ section.settings.eyebrow | escape }}</p>
@@ -22,7 +23,6 @@
     {% endif %}
   </div>
 </section>
-
 <style>
   #AanganProductInfo-{{ section.id }} { padding:32px 18px 70px; color:#29241f; }
   #AanganProductInfo-{{ section.id }} .aangan-product-info__inner { max-width:850px; margin:0 auto; }
@@ -37,10 +37,11 @@
   #AanganProductInfo-{{ section.id }} .aangan-product-info__content { padding:0 30px 20px 0; color:#71685f; font-size:13px; line-height:1.8; }
   @media(prefers-reduced-motion:reduce) { #AanganProductInfo-{{ section.id }} summary span { transition:none; } }
 </style>
+{% endif %}
 
 {% schema %}
 {
-  "name": "AANGAN product information",
+  "name": "AANGAN product details",
   "settings": [
     {"type":"text","id":"eyebrow","label":"Eyebrow","default":"THE DETAILS"},
     {"type":"text","id":"heading","label":"Heading","default":"Thoughtfully considered"},
@@ -51,6 +52,6 @@
     {"type":"text","id":"care_title","label":"Care title","default":"Product care"},
     {"type":"richtext","id":"care_content","label":"Care details"}
   ],
-  "presets":[{"name":"AANGAN product information"}]
+  "presets":[{"name":"AANGAN product details"}]
 }
 {% endschema %}
