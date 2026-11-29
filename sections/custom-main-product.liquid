@@ -1,25 +1,153 @@
-<section id="shopify-section-{{ section.id }}" style="max-width:1100px;margin:0 auto;padding:48px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px;align-items:start;">
-  <div style="background:#FFFFFF;border:1px solid #E8E2D9;border-radius:6px;overflow:hidden;">
-    {% if product.featured_image != blank %}
-      {{ product.featured_image | image_url: width: 900 | image_tag: loading: 'eager', style: 'width:100%;height:auto;display:block;' }}
-    {% endif %}
-  </div>
-  <div>
-    <p style="color:#B8860B;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;margin:0 0 8px;">AANGAN INDIA EXCLUSIVE</p>
-    <h1 style="font-size:38px;line-height:1.15;margin:0 0 12px;">{{ product.title }}</h1>
-    <p style="font-size:24px;font-weight:600;margin:0 0 20px;">{{ product.selected_or_first_available_variant.price | money }} <span style="font-size:13px;color:#66615B;font-weight:400;">(Incl. of all taxes)</span></p>
-    <div style="color:#444;margin-bottom:24px;">{{ product.description }}</div>
-    <form method="post" action="/cart/add" style="display:flex;flex-direction:column;gap:12px;">
-      <select name="id" style="padding:12px;border:1px solid #CCC;border-radius:4px;font-size:15px;">
-        {% for variant in product.variants %}
-          <option value="{{ variant.id }}">{{ variant.title }} - {{ variant.price | money }}</option>
-        {% endfor %}
-      </select>
-      <button type="submit" style="background:#141414;color:#FFFFFF;border:1px solid #B8860B;padding:16px;font-size:15px;font-weight:600;letter-spacing:0.08em;border-radius:4px;cursor:pointer;">ADD TO BAG</button>
-    </form>
-    <div style="margin-top:24px;padding:16px;background:#FFFFFF;border:1px solid #E8E2D9;border-radius:4px;font-size:13px;">
-      <strong>&#128274; Buyer Protection:</strong> Cash on Delivery available &bull; Dispatched in 24–48 hrs &bull; 7-Day Easy Returns
+<section id="AanganProduct-{{ section.id }}" class="aangan-product">
+  <div class="aangan-product__gallery">
+    <div class="aangan-product__media-grid">
+      {% for image in product.images %}
+        <figure class="aangan-product__media">
+          {{ image | image_url: width: 1400 | image_tag: widths: '400, 600, 800, 1100, 1400', loading: forloop.first | default: false | if: 'eager', else: 'lazy', alt: image.alt | default: product.title }}
+        </figure>
+      {% else %}
+        <div class="aangan-product__placeholder">{{ 'product-1' | placeholder_svg_tag }}</div>
+      {% endfor %}
     </div>
   </div>
+
+  <div class="aangan-product__details">
+    <p class="aangan-product__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {% if section.settings.show_vendor and product.vendor != blank %}<p class="aangan-product__vendor">{{ product.vendor | escape }}</p>{% endif %}
+    <h1>{{ product.title | escape }}</h1>
+    <div class="aangan-product__price" aria-live="polite">
+      <span id="AanganPrice-{{ section.id }}">{{ product.selected_or_first_available_variant.price | money }}</span>
+      {% if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price %}
+        <s id="AanganComparePrice-{{ section.id }}">{{ product.selected_or_first_available_variant.compare_at_price | money }}</s>
+      {% else %}
+        <s id="AanganComparePrice-{{ section.id }}" hidden></s>
+      {% endif %}
+    </div>
+    {% if section.settings.price_note != blank %}<p class="aangan-product__price-note">{{ section.settings.price_note | escape }}</p>{% endif %}
+
+    {% if section.settings.show_description and product.description != blank %}
+      <div class="aangan-product__description rte">{{ product.description }}</div>
+    {% endif %}
+
+    {% form 'product', product, id: 'AanganProductForm-' | append: product.id, class: 'aangan-product__form' %}
+      {% if product.has_only_default_variant == false %}
+        <label class="aangan-product__label" for="AanganVariant-{{ section.id }}">Choose your option</label>
+        <select id="AanganVariant-{{ section.id }}" name="id" class="aangan-product__select">
+          {% for variant in product.variants %}
+            <option value="{{ variant.id }}" data-price="{{ variant.price }}" data-compare="{{ variant.compare_at_price | default: 0 }}" data-available="{{ variant.available }}" {% if variant.id == product.selected_or_first_available_variant.id %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>
+              {{ variant.title | escape }}{% unless variant.available %} — Sold out{% endunless %}
+            </option>
+          {% endfor %}
+        </select>
+      {% else %}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      {% endif %}
+
+      {% if section.settings.show_quantity %}
+        <label class="aangan-product__label" for="AanganQuantity-{{ section.id }}">Quantity</label>
+        <div class="aangan-product__quantity">
+          <input id="AanganQuantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric">
+        </div>
+      {% endif %}
+
+      <button id="AanganAdd-{{ section.id }}" class="aangan-product__submit" type="submit" name="add" {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
+        {% if product.selected_or_first_available_variant.available %}{{ section.settings.button_label | escape }}{% else %}Sold out{% endif %}
+      </button>
+      {% if section.settings.show_dynamic_checkout %}{{ form | payment_button }}{% endif %}
+      <p class="aangan-product__form-note">Secure checkout. Shipping and return details are shown at checkout and in the store policies.</p>
+    {% endform %}
+
+    {% if section.settings.show_sku and product.selected_or_first_available_variant.sku != blank %}
+      <p class="aangan-product__sku">SKU: {{ product.selected_or_first_available_variant.sku | escape }}</p>
+    {% endif %}
+  </div>
 </section>
-{% schema %}{ "name": "Main Product", "settings": [], "presets": [{ "name": "Main Product" }] }{% endschema %}
+
+<script type="application/json" id="AanganVariants-{{ section.id }}">{{ product.variants | json }}</script>
+<script>
+  (() => {
+    const root = document.getElementById('AanganProduct-{{ section.id }}');
+    if (!root || root.dataset.variantReady === 'true') return;
+    root.dataset.variantReady = 'true';
+    const select = root.querySelector('#AanganVariant-{{ section.id }}');
+    const price = root.querySelector('#AanganPrice-{{ section.id }}');
+    const compare = root.querySelector('#AanganComparePrice-{{ section.id }}');
+    const button = root.querySelector('#AanganAdd-{{ section.id }}');
+    if (!select) return;
+    const moneyFormat = {{ shop.money_format | json }};
+    const formatMoney = (cents) => {
+      const amount = (Number(cents) / 100).toFixed(2);
+      return moneyFormat.replace(/\{\{\s*amount\s*\}\}/g, amount)
+        .replace(/\{\{\s*amount_no_decimals\s*\}\}/g, String(Math.round(Number(cents) / 100)));
+    };
+    const updateVariant = () => {
+      const option = select.options[select.selectedIndex];
+      if (!option) return;
+      const available = option.dataset.available === 'true';
+      const currentPrice = Number(option.dataset.price || 0);
+      const comparePrice = Number(option.dataset.compare || 0);
+      if (price) price.textContent = formatMoney(currentPrice);
+      if (compare) {
+        compare.hidden = !(comparePrice > currentPrice);
+        compare.textContent = comparePrice > currentPrice ? formatMoney(comparePrice) : '';
+      }
+      if (button) {
+        button.disabled = !available;
+        button.textContent = available ? {{ section.settings.button_label | json }} : 'Sold out';
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('variant', option.value);
+      window.history.replaceState({}, '', url);
+    };
+    select.addEventListener('change', updateVariant);
+    updateVariant();
+  })();
+</script>
+
+<style>
+  #AanganProduct-{{ section.id }} { --ap-ink:#29241f; --ap-muted:#7b7167; --ap-gold:#a77d4a; --ap-line:#e9e2d8; max-width:1440px; margin:0 auto; padding:clamp(30px,5vw,70px) clamp(16px,4vw,54px); display:grid; grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr); align-items:start; gap:clamp(30px,5vw,76px); color:var(--ap-ink); }
+  #AanganProduct-{{ section.id }} .aangan-product__media-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  #AanganProduct-{{ section.id }} .aangan-product__media { margin:0; overflow:hidden; background:#f1ede7; }
+  #AanganProduct-{{ section.id }} .aangan-product__media:first-child { grid-column:span 2; }
+  #AanganProduct-{{ section.id }} .aangan-product__media img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; }
+  #AanganProduct-{{ section.id }} .aangan-product__media:first-child img { aspect-ratio:1.12/1; }
+  #AanganProduct-{{ section.id }} .aangan-product__placeholder { background:#f1ede7; }
+  #AanganProduct-{{ section.id }} .aangan-product__details { position:sticky; top:120px; }
+  #AanganProduct-{{ section.id }} .aangan-product__eyebrow { margin:0 0 10px; color:var(--ap-gold); font-size:10px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; }
+  #AanganProduct-{{ section.id }} .aangan-product__vendor { margin:0 0 7px; color:var(--ap-muted); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+  #AanganProduct-{{ section.id }} h1 { margin:0 0 14px; font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(34px,4vw,52px); font-weight:500; line-height:1.08; }
+  #AanganProduct-{{ section.id }} .aangan-product__price { display:flex; align-items:center; gap:12px; font-size:21px; font-weight:600; }
+  #AanganProduct-{{ section.id }} .aangan-product__price s { color:#9b9187; font-size:15px; font-weight:400; }
+  #AanganProduct-{{ section.id }} .aangan-product__price-note { margin:5px 0 20px; color:var(--ap-muted); font-size:11px; }
+  #AanganProduct-{{ section.id }} .aangan-product__description { margin:24px 0; color:#655d54; font-size:13px; line-height:1.85; }
+  #AanganProduct-{{ section.id }} .aangan-product__description img { max-width:100%; height:auto; }
+  #AanganProduct-{{ section.id }} .aangan-product__form { display:grid; gap:11px; margin-top:24px; }
+  #AanganProduct-{{ section.id }} .aangan-product__label { margin-top:5px; color:#514940; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; }
+  #AanganProduct-{{ section.id }} .aangan-product__select, #AanganProduct-{{ section.id }} .aangan-product__quantity input { width:100%; min-height:48px; padding:0 14px; border:1px solid #d9d0c5; border-radius:0; background:#fff; color:var(--ap-ink); font:inherit; font-size:13px; }
+  #AanganProduct-{{ section.id }} .aangan-product__quantity { max-width:110px; }
+  #AanganProduct-{{ section.id }} .aangan-product__submit { display:flex; justify-content:center; align-items:center; width:100%; min-height:54px; margin-top:7px; padding:12px 20px; border:1px solid #29241f; background:#29241f; color:#fff; font:inherit; font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; transition:background .2s ease,border-color .2s ease; }
+  #AanganProduct-{{ section.id }} .aangan-product__submit:hover:not(:disabled) { border-color:var(--ap-gold); background:var(--ap-gold); }
+  #AanganProduct-{{ section.id }} .aangan-product__submit:disabled { cursor:not-allowed; opacity:.55; }
+  #AanganProduct-{{ section.id }} .shopify-payment-button__button { min-height:48px!important; border-radius:0!important; }
+  #AanganProduct-{{ section.id }} .aangan-product__form-note, #AanganProduct-{{ section.id }} .aangan-product__sku { margin:4px 0 0; color:var(--ap-muted); font-size:10px; line-height:1.6; }
+  @media(max-width:850px) { #AanganProduct-{{ section.id }} { grid-template-columns:minmax(0,1fr) minmax(280px,.85fr); gap:24px; } #AanganProduct-{{ section.id }} .aangan-product__details { top:100px; } }
+  @media(max-width:680px) { #AanganProduct-{{ section.id }} { display:flex; flex-direction:column; gap:28px; padding:24px 14px 42px; } #AanganProduct-{{ section.id }} .aangan-product__gallery, #AanganProduct-{{ section.id }} .aangan-product__details { width:100%; } #AanganProduct-{{ section.id }} .aangan-product__details { position:static; } #AanganProduct-{{ section.id }} .aangan-product__media-grid { gap:7px; } #AanganProduct-{{ section.id }} .aangan-product__media:first-child img { aspect-ratio:1/1; } }
+  @media(prefers-reduced-motion:reduce) { #AanganProduct-{{ section.id }} .aangan-product__submit { transition:none; } }
+</style>
+
+{% schema %}
+{
+  "name": "AANGAN main product",
+  "settings": [
+    {"type":"text","id":"eyebrow","label":"Eyebrow","default":"AANGAN SIGNATURE"},
+    {"type":"checkbox","id":"show_vendor","label":"Show vendor","default":false},
+    {"type":"checkbox","id":"show_description","label":"Show product description","default":true},
+    {"type":"checkbox","id":"show_quantity","label":"Show quantity selector","default":true},
+    {"type":"checkbox","id":"show_dynamic_checkout","label":"Show dynamic checkout button","default":false},
+    {"type":"checkbox","id":"show_sku","label":"Show SKU","default":false},
+    {"type":"text","id":"price_note","label":"Price note","default":"Taxes and shipping calculated at checkout"},
+    {"type":"text","id":"button_label","label":"Add to cart label","default":"Add to bag"}
+  ],
+  "presets":[{"name":"AANGAN main product"}]
+}
+{% endschema %}
