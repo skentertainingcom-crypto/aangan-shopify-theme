@@ -1,1 +1,19 @@
-{"sections":{"main":{"type":"custom-featured-collection","settings":{"title":"Collection","collection":""}}},"order":["main"]}
+{
+  "sections": {
+    "main": {
+      "type": "custom-main-collection",
+      "settings": {
+        "eyebrow": "THE AANGAN EDIT",
+        "intro_text": "Discover thoughtfully selected pieces for your everyday and special moments.",
+        "show_description": true,
+        "show_collection_image": false,
+        "products_per_page": 16,
+        "columns_desktop": 4,
+        "image_ratio": "4 / 5",
+        "show_vendor": false,
+        "show_color_swatches": false
+      }
+    }
+  },
+  "order": ["main"]
+}
