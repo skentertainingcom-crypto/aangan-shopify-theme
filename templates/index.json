@@ -1,7 +1,16 @@
 {
   "sections": {
     "hero": { "type": "custom-hero-banner" },
-    "featured": { "type": "custom-featured-collection", "settings": { "title": "Aangan Best Sellers", "collection": "best-sellers" } }
+    "categories": {
+      "type": "custom-category-discovery",
+      "blocks": {
+        "fine": { "type": "category", "settings": { "title": "Fine Jewellery", "subtitle": "Gold, silver and timeless design" } },
+        "fashion": { "type": "category", "settings": { "title": "Fashion Jewellery", "subtitle": "Everyday accents and statement pieces" } },
+        "gemstones": { "type": "category", "settings": { "title": "Shop by Gemstone", "subtitle": "Discover colour and character" } },
+        "lifestyle": { "type": "category", "settings": { "title": "Lifestyle & Gifts", "subtitle": "Thoughtful finds for every occasion" } }
+      },
+      "block_order": ["fine", "fashion", "gemstones", "lifestyle"]
+    }
   },
-  "order": ["hero", "featured"]
+  "order": ["hero", "categories"]
 }
